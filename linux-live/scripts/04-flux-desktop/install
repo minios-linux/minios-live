@@ -12,6 +12,10 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
+# Keep the system defaults and the initial user profiles in sync.
+install -D -m 644 /etc/skel/.config/libfm/libfm.conf /etc/xdg/libfm/libfm.conf || exit 1
+install -D -m 644 /etc/skel/.config/pcmanfm/default/pcmanfm.conf /etc/xdg/pcmanfm/default/pcmanfm.conf || exit 1
+
 # Debian renamed the Breeze cursor directory; keep the stable MiniOS theme name.
 if [ ! -e /usr/share/icons/breeze_cursors ] && [ -d /usr/share/icons/Breeze_Light ]; then
     ln -s Breeze_Light /usr/share/icons/breeze_cursors

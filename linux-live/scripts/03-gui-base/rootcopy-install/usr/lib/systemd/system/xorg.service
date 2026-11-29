@@ -8,6 +8,9 @@ ConditionKernelCommandLine=!noautologin
 After=systemd-user-sessions.service
 
 [Service]
+TTYPath=/dev/tty7
+StandardInput=tty
+Environment=XDG_SESSION_TYPE=x11 XDG_SESSION_CLASS=user
 ExecStart=/usr/bin/start-xorg.sh
 ExecStop=/usr/bin/stop-xorg.sh
 TimeoutStopSec=20s

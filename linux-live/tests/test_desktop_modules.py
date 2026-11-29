@@ -242,6 +242,11 @@ printf '%s\\n' "${PACKAGES_TO_INSTALL[@]}"
         self.assertEqual(desktop["show_wm_menu"], "0")
         self.assertTrue(all(profile["volume"][key] == "0"
                             for key in ("mount_on_startup", "mount_removable", "autorun")))
+        install = (module.parent / "install").read_text()
+        for config in ("libfm/libfm.conf", "pcmanfm/default/pcmanfm.conf"):
+            self.assertIn(
+                f"install -D -m 644 /etc/skel/.config/{config} /etc/xdg/{config}",
+                install)
         places = ini(skel / ".config/libfm/libfm.conf")["places"]
         self.assertEqual(places["places_desktop"], "1")
         self.assertEqual(places["places_unmounted"], "1")

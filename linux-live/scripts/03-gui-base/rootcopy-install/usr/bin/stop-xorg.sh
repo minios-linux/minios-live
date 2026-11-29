@@ -21,9 +21,8 @@ for _PARAMETER in ${LIVE_CONFIG_CMDLINE}; do
     esac
 done
 
-# First, try to gracefully terminate the X session
-pkill -TERM -u "$LIVE_USERNAME" Xorg
-sleep 1
-
-# If there are still processes left – force kill them
-pkill -KILL -u "$LIVE_USERNAME" Xorg
+# xinit owns the session even when the X server runs as root.
+for pid in $(pgrep -u "$LIVE_USERNAME" -f '^([^ ]*/)?xinit .* -- [^ ]+ :0 vt7( |$)'); do
+    start-stop-daemon --stop --pid "$pid" --name xinit --user "$LIVE_USERNAME" \
+        --retry TERM/15 --oknodo || exit 1
+done
