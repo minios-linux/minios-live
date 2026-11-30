@@ -1,101 +1,46 @@
-name: Create Release and Trigger Workflows
+name: Create Release and Build ISOs
 
 on:
   push:
     tags:
       - 'v*'
 
+permissions:
+  contents: write
+
 jobs:
   release:
     runs-on: ubuntu-latest
-    outputs:
-      tag_name: ${{ steps.set_tag.outputs.tag_name }}
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set Release Tag Name
-        id: set_tag
-        run: echo "tag_name=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
-
-      - name: Read Release Notes
-        id: release_notes
-        run: |
-          TAG_NAME="${GITHUB_REF#refs/tags/}"
-          NOTES_FILE="release-notes/RELEASE_NOTES_${TAG_NAME}.md"
-
-          if [ -f "$NOTES_FILE" ]; then
-            echo "notes_file=$NOTES_FILE" >> $GITHUB_OUTPUT
-            echo "found=true" >> $GITHUB_OUTPUT
-          else
-            echo "found=false" >> $GITHUB_OUTPUT
-            echo "Release notes file not found: $NOTES_FILE"
-          fi
-
+      - uses: actions/checkout@v4
       - name: Create Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          repo=${{ github.repository }}
-          tag_name=${{ steps.set_tag.outputs.tag_name }}
-
-          if [ "${{ steps.release_notes.outputs.found }}" = "true" ]; then
-            gh release create "$tag_name" \
-              --title "Release $tag_name" \
-              --notes-file "${{ steps.release_notes.outputs.notes_file }}" \
-              --repo "$repo"
+          notes="release-notes/RELEASE_NOTES_${GITHUB_REF_NAME}.md"
+          if [[ -f "$notes" ]]; then
+            args=(--notes-file "$notes")
           else
-            gh release create "$tag_name" \
-              --title "Release $tag_name" \
-              --notes "Release notes for $tag_name" \
-              --repo "$repo"
+            args=(--notes "Release for $GITHUB_REF_NAME")
           fi
+          gh release create "$GITHUB_REF_NAME" --title "Release $GITHUB_REF_NAME" "${args[@]}" --repo "$GITHUB_REPOSITORY"
 
-  trigger_workflows:
+  build:
     needs: release
-    runs-on: ubuntu-latest
-    steps:
-      - name: Trigger trixie-xfce-standard-amd64
-        uses: actions/github-script@v7
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            await github.rest.actions.createWorkflowDispatch({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: 'trixie-xfce-standard-amd64.yml',
-              ref: 'master',
-              inputs: {
-                tag: '${{ needs.release.outputs.tag_name }}'
-              }
-            })
-
-      - name: Trigger trixie-xfce-toolbox-amd64
-        uses: actions/github-script@v7
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            await github.rest.actions.createWorkflowDispatch({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: 'trixie-xfce-toolbox-amd64.yml',
-              ref: 'master',
-              inputs: {
-                tag: '${{ needs.release.outputs.tag_name }}'
-              }
-            })
-
-      - name: Trigger trixie-xfce-ultra-amd64
-        uses: actions/github-script@v7
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            await github.rest.actions.createWorkflowDispatch({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: 'trixie-xfce-ultra-amd64.yml',
-              ref: 'master',
-              inputs: {
-                tag: '${{ needs.release.outputs.tag_name }}'
-              }
-            })
+    name: trixie-${{ matrix.desktop }}-${{ matrix.variant }}-${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { desktop: flux, variant: minimum, arch: amd64 }
+          - { desktop: flux, variant: minimum, arch: i386 }
+          - { desktop: xfce, variant: standard, arch: amd64 }
+          - { desktop: xfce, variant: standard, arch: i386 }
+          - { desktop: xfce, variant: toolbox, arch: amd64 }
+          - { desktop: xfce, variant: ultra, arch: amd64 }
+    uses: ./.github/workflows/build-trixie-iso.yml
+    with:
+      tag: ${{ github.ref_name }}
+      desktop: ${{ matrix.desktop }}
+      variant: ${{ matrix.variant }}
+      arch: ${{ matrix.arch }}

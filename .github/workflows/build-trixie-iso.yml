@@ -1,0 +1,74 @@
+name: Build Trixie ISO
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      desktop:
+        required: true
+        type: string
+      variant:
+        required: true
+        type: string
+      arch:
+        required: true
+        type: string
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+
+      - name: Install host build requirements
+        run: |
+          curl -fsSL https://deb.minios.dev/minios-linux.asc | sudo tee /etc/apt/keyrings/minios.asc >/dev/null
+          echo 'deb [signed-by=/etc/apt/keyrings/minios.asc,22293CE5099BC5613608B0C7EC20F18C68B62F6C] https://deb.minios.dev/debian generic main' |
+            sudo tee /etc/apt/sources.list.d/minios.list
+          sudo apt-get update
+          sudo apt-get install -y minios-dpkg-state gettext dosfstools xz-utils lz4 zstd
+          sudo bash linux-live/condinapt -l linux-live/prerequisites.list \
+            -c linux-live/build.conf -m linux-live/condinapt.map
+
+      - name: Build ISO
+        env:
+          TAG: ${{ inputs.tag }}
+          DESKTOP: ${{ inputs.desktop }}
+          VARIANT: ${{ inputs.variant }}
+          ARCH: ${{ inputs.arch }}
+        run: |
+          export RELEASE_VERSION="${TAG#v}"
+          sudo -E ./minios-cmd -d trixie -a "$ARCH" -de "$DESKTOP" -pv "$VARIANT" -c zstd -dkms -kl -ib dracut
+          cd build/iso
+          sha256sum --check -- ./*.iso.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minios-trixie-${{ inputs.desktop }}-${{ inputs.variant }}-${{ inputs.arch }}
+          path: |
+            build/iso/*.iso
+            build/iso/*.iso.sha256
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: minios-trixie-${{ inputs.desktop }}-${{ inputs.variant }}-${{ inputs.arch }}
+          path: artifacts
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: gh release upload "$TAG" artifacts/* --repo "$GITHUB_REPOSITORY" --clobber

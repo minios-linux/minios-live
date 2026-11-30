@@ -1,0 +1,20 @@
+name: trixie-flux-minimum-amd64
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag
+        required: true
+        type: string
+
+jobs:
+  build:
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build-trixie-iso.yml
+    with:
+      tag: ${{ inputs.tag }}
+      desktop: flux
+      variant: minimum
+      arch: amd64
