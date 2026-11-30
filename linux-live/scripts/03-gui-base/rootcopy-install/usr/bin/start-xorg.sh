@@ -25,11 +25,12 @@ for _PARAMETER in ${LIVE_CONFIG_CMDLINE}; do
 done
 
 # Start the X server as the user specified in the $LIVE_USERNAME variable
+: "${LIVE_USERNAME:?No X session user configured}"
 case "${LIVE_X11_MODE}" in
 hardened)
-    exec /bin/su --login -c "/usr/bin/startx -- :0 vt7 -nolisten tcp" $LIVE_USERNAME
+    exec /bin/su --login -c "/usr/bin/startx -- :0 vt7 -nolisten tcp" -- "$LIVE_USERNAME"
     ;;
 *)
-    exec /bin/su --login -c "/usr/bin/startx -- :0 vt7 -ac -nolisten tcp" $LIVE_USERNAME
+    exec /bin/su --login -c "/usr/bin/startx -- :0 vt7 -ac -nolisten tcp" -- "$LIVE_USERNAME"
     ;;
 esac

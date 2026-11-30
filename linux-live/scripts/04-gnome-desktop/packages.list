@@ -35,7 +35,7 @@ minios6-wallpapers-ultra +pv=ultra
 # GDM provides native GNOME locking and Wayland. Non-systemd uses LightDM/X11.
 !gdm3 +is=systemd
 !lightdm +is=sysvinit
-lightdm-gtk-greeter +is=sysvinit
+lightdm-gtk-greeter-minios +d=trixie +d=excalibur +is=sysvinit || lightdm-gtk-greeter +is=sysvinit
 light-locker +is=sysvinit
 network-manager-gnome +is=sysvinit
 

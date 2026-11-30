@@ -151,6 +151,99 @@ assert_kernel_lines() {
     fi
 }
 
+@test "all GRUB boot modes use the runtime UUID hint in live and installer menus" {
+    local grub="${WORK_DIR}/image/${LIVEKITNAME}/boot/grub"
+    local file kernel=vmlinuz-6.12.0-test-amd64
+    NAMED_BOOT_FILES=true
+    touch "${grub}/../${kernel}"
+    export minios_bootuuid=build-host-uuid minios_bootuuid_param=bootuuid=build-host-uuid
+    create_config_files
+
+    mkdir -p "${grub}/po"
+    cp "${LIVE_ROOT}/bootfiles/boot/grub/po/ru_RU.po" "${grub}/po/"
+    generate_localized_grub_config "${grub}" ru_RU "${grub}/grub.localized.cfg"
+
+    for file in "${grub}/"{main,grub.template,grub.localized}.cfg; do
+        [ "$(grep -Fxc '    minios_prepare_boot' "${file}")" -eq 5 ]
+        run awk -v kernel="/${LIVEKITNAME}/boot/${kernel}" '
+            $1 == "linux" && $2 == kernel {
+                matches=0
+                for (i=3; i<=NF; i++) if ($i == "$minios_bootuuid_param") matches++
+                if (matches == 1) print $2
+            }
+        ' "${file}"
+        [ "${#lines[@]}" -eq 5 ]
+        if command -v grub-script-check >/dev/null 2>&1; then
+            grub-script-check "${file}"
+        fi
+    done
+    grep -Fq 'locales=ru_RU.UTF-8 timezone=Europe/Moscow keyboard-layouts=us,ru' "${grub}/grub.localized.cfg"
+    run grep -RF 'build-host-uuid' "${grub}"
+    [ "${status}" -eq 1 ]
+    run grep -RF 'bootuuid=' "${WORK_DIR}/image/${LIVEKITNAME}/boot/syslinux"
+    [ "${status}" -eq 1 ]
+}
+
+@test "GRUB boot hint follows the kernel root and clears on missing or virtual UUIDs" {
+    create_config_files
+    local grub="${WORK_DIR}/image/${LIVEKITNAME}/boot/grub"
+    local root kernel_root search_root probe_uuid probe_status=0 search_calls=0 probe_calls=0
+    local minios_bootuuid minios_bootuuid_param
+
+    # Load the helper from the generated menu so we test what GRUB will run.
+    eval "$(sed -n '/^function minios_prepare_boot {$/,/^}$/p' "${grub}/main.cfg")"
+    function [ {
+        case "$*" in
+            '-f /minios/boot/vmlinuz ]') [[ "${root}" == "${kernel_root}" ]] ;;
+            '! -f /minios/boot/vmlinuz ]') [[ "${root}" != "${kernel_root}" ]] ;;
+            *) builtin [ "$@" ;;
+        esac
+    }
+    function set { printf -v "${1%%=*}" '%s' "${1#*=}"; }
+    regexp() { [[ "$2" =~ $1 ]]; }
+    search() {
+        [[ "$*" == '--set -f /minios/boot/vmlinuz' ]] || return 1
+        search_calls=$((search_calls + 1))
+        [[ -n "${search_root}" ]] || return 1
+        root="${search_root}"
+    }
+    probe() {
+        [[ "$*" == "--fs-uuid --set=minios_bootuuid ${root}" ]] || return 1
+        probe_calls=$((probe_calls + 1))
+        if [[ -n "${probe_uuid}" ]]; then
+            minios_bootuuid="${probe_uuid}"
+        fi
+        return "${probe_status}"
+    }
+
+    root=cd0 kernel_root=cd0 search_root=hd0,msdos1 probe_uuid=2026-11-29-21-45-51-00
+    minios_prepare_boot
+    [[ "${minios_bootuuid_param}" == "bootuuid=${probe_uuid}" && "${search_calls}" -eq 0 ]]
+
+    root=hd0,msdos2 kernel_root=hd1,gpt1 search_root=hd1,gpt1 probe_uuid=12AB-34CD
+    minios_prepare_boot
+    [[ "${minios_bootuuid_param}" == "bootuuid=${probe_uuid}" && "${search_calls}" -eq 1 ]]
+
+    probe_uuid=""
+    minios_prepare_boot
+    [[ -z "${minios_bootuuid_param}" ]]
+
+    probe_uuid=not-a-successful-result probe_status=1
+    minios_prepare_boot
+    [[ -z "${minios_bootuuid_param}" ]]
+
+    for root in loop ventoy memdisk http,server; do
+        kernel_root="${root}"
+        minios_bootuuid_param=bootuuid=stale
+        minios_prepare_boot
+        [[ -z "${minios_bootuuid_param}" && "${probe_calls}" -eq 4 && "${search_calls}" -eq 1 ]]
+    done
+    kernel_root=missing search_root="" minios_bootuuid_param=bootuuid=stale
+    # Let the helper continue after a failed search, as it would in GRUB.
+    minios_prepare_boot || false
+    [[ -z "${minios_bootuuid_param}" && "${probe_calls}" -eq 4 && "${search_calls}" -eq 2 ]]
+}
+
 @test "default boot uses saved locale and explicit language selection overrides it" {
     create_config_files
     local syslinux="${WORK_DIR}/image/${LIVEKITNAME}/boot/syslinux"

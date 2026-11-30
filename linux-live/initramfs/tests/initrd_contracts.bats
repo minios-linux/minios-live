@@ -265,6 +265,85 @@ setup_data_discovery() {
     contains "$DISCOVERY_LOG" "umount $WORK/mount"
 }
 
+@test "bootuuid selects the kernel's filesystem ahead of another valid tree" {
+    setup_data_discovery
+    mkdir -p "$WORK/devices/minios-test-a/minios" "$WORK/devices/minios-test-b/minios"
+    touch "$WORK/devices/minios-test-"{a,b}"/minios/00-core.sb"
+    blkid() {
+        if [ "$1" = -U ]; then
+            [ "$2" = 1234-ABCD ] || return 2
+            echo /dev/minios-test-b
+        else
+            printf '/dev/minios-test-%s: TYPE="ext4"\n' a b
+        fi
+    }
+    run find_data_try "$WORK/mount" minios 1234-ABCD wait
+    [ "$output" = "$WORK/mount/minios" ]
+    [ "$(readlink "$WORK/mount")" = "$WORK/devices/minios-test-b" ]
+    ! grep -q 'mount /dev/minios-test-a' "$DISCOVERY_LOG"
+}
+
+@test "missing UUID waits only during grace period; explicit from never waits" {
+    setup_data_discovery
+    export MINIOS_CMDLINE_FILE="$WORK/cmdline"
+    local body
+    body=$(declare -f find_data)
+    body=${body//\/dev\/tty1/\/dev\/null}
+    eval "$body"
+    echo_white_star() { :; }
+    refresh_devs() { :; }
+    sleep() { :; }
+    blkid() {
+        if [ "$1" = -U ]; then echo "$2" >>"$WORK/lookups"; return 2; fi
+        printf '/dev/minios-test-a: TYPE="ext4"\n'
+    }
+    mkdir -p "$WORK/devices/minios-test-a/"{minios,custom}
+    touch "$WORK/devices/minios-test-a/"{minios,custom}/core.sb
+    echo 'bootuuid=DEAD' >"$WORK/cmdline"
+    run find_data 45 "$WORK/mount"
+    [[ "$output" == *"$WORK/mount/minios"* ]]
+    [ "$(wc -l <"$WORK/lookups")" -eq 4 ]
+    umount "$WORK/mount"
+    echo 'from=custom bootuuid=DEAD' >"$WORK/cmdline"
+    run find_data 45 "$WORK/mount"
+    [[ "$output" == *"$WORK/mount/custom"* ]]
+    [ "$(wc -l <"$WORK/lookups")" -eq 4 ]
+}
+
+@test "active Ventoy image wins over UUID-matched replacement bundles and skips UUID wait" {
+    setup_data_discovery
+    # Use a regular file for the Ventoy device so the test can run without root.
+    local body
+    body=$(declare -f find_data_try)
+    body=${body//-b \"\$WORK\/ventoy\"/-e \"\$WORK\/ventoy\"}
+    eval "$body"
+    touch "$WORK/ventoy"
+    mkdir -p "$WORK/devices/"{ventoy,minios-test-a}/minios
+    touch "$WORK/devices/ventoy/minios/00-core.sb" "$WORK/devices/minios-test-a/minios/01-replacement.sb"
+    blkid() {
+        if [ "$1" = -U ]; then [ "$2" = ABCD ] || return 2; echo /dev/minios-test-a
+        else printf '/dev/minios-test-a: TYPE="ext4"\n'; fi
+    }
+    local uuid
+    for uuid in ABCD DEAD; do
+        run find_data_try "$WORK/mount" minios "$uuid" wait
+        [ "$output" = "$WORK/mount/minios" ]
+        [ "$(readlink "$WORK/mount")" = "$WORK/devices/ventoy" ]
+        umount "$WORK/mount"
+    done
+}
+
+@test "runtime marker names actual nested, loop ISO and RAM roots and rejects escapes" {
+    source "$ROOT/livekit-mos/lib/livekitlib"
+    MEMORY="$WORK/memory"
+    mkdir -p "$MEMORY/data/deploy/instance" "$MEMORY/iso/minios" "$MEMORY/toram"
+    [ "$(runtime_data_path "$MEMORY/data/deploy/instance")" = /run/initramfs/memory/data/deploy/instance ]
+    [ "$(runtime_data_path "$MEMORY/data/../iso/minios")" = /run/initramfs/memory/iso/minios ]
+    [ "$(runtime_data_path "$MEMORY/toram")" = /run/initramfs/memory/toram ]
+    ln -s "$WORK" "$MEMORY/data/outside"
+    ! runtime_data_path "$MEMORY/data/outside"
+}
+
 @test "data discovery skips additional-only media and selects the next system source" {
     setup_data_discovery
     DISCOVERY_DEVICES=(minios-test-a minios-test-b)

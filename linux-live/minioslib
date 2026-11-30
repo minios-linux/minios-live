@@ -2642,6 +2642,30 @@ ${GRUB_TERMINAL_SETTINGS}
 
 EOF
 
+    local GRUB_PREPARE_BOOT
+    GRUB_PREPARE_BOOT=$(cat <<EOF
+# Keep the current GRUB root if the kernel is there.
+# Skip the UUID hint for virtual roots: Linux may not see them as devices.
+# For an installed copy, use bootuuid=<target filesystem UUID> in place of \$minios_bootuuid_param.
+function minios_prepare_boot {
+    set minios_bootuuid_param=""
+    set minios_bootuuid=""
+    if [ ! -f /${LIVEKITNAME}/boot/${VMLINUZNAME} ]; then
+        search --set -f /${LIVEKITNAME}/boot/${VMLINUZNAME}
+    fi
+    if [ -f /${LIVEKITNAME}/boot/${VMLINUZNAME} ]; then
+        if regexp '^(hd|cd)[0-9]+(,.*)?$' "\$root"; then
+            if probe --fs-uuid --set=minios_bootuuid "\$root"; then
+                if [ -n "\$minios_bootuuid" ]; then
+                    set minios_bootuuid_param="bootuuid=\$minios_bootuuid"
+                fi
+            fi
+        fi
+    fi
+}
+EOF
+)
+
     # Create main menu config
     cat <<EOF >"${WORK_DIR}/image/${LIVEKITNAME}/boot/grub/main.cfg"
 set default=0
@@ -2755,39 +2779,41 @@ fi
 
 ${GRUB_TERMINAL_SETTINGS}
 
+${GRUB_PREPARE_BOOT}
+
 menuentry "\$resume" --class resume {
     echo \$loading
-    search --set -f /${LIVEKITNAME}/boot/${VMLINUZNAME}
+    minios_prepare_boot
     set gfxpayload=\$gfxpayload
-    linux /${LIVEKITNAME}/boot/${VMLINUZNAME} ${DEFAULT_SETTINGS} ${BOOT_SETTINGS} perchdir=resume \$locale_param \$extra_params
+    linux /${LIVEKITNAME}/boot/${VMLINUZNAME} ${DEFAULT_SETTINGS} ${BOOT_SETTINGS} perchdir=resume \$minios_bootuuid_param \$locale_param \$extra_params
     initrd /${LIVEKITNAME}/boot/${INITRFSNAME}
 }
 menuentry "\$newsession" --class new {
     echo \$loading
-    search --set -f /${LIVEKITNAME}/boot/${VMLINUZNAME}
+    minios_prepare_boot
     set gfxpayload=\$gfxpayload
-    linux /${LIVEKITNAME}/boot/${VMLINUZNAME} ${DEFAULT_SETTINGS} ${BOOT_SETTINGS} perchdir=setup \$locale_param \$extra_params
+    linux /${LIVEKITNAME}/boot/${VMLINUZNAME} ${DEFAULT_SETTINGS} ${BOOT_SETTINGS} perchdir=setup \$minios_bootuuid_param \$locale_param \$extra_params
     initrd /${LIVEKITNAME}/boot/${INITRFSNAME}
 }
 menuentry "\$choosesession" --class switch {
     echo \$loading
-    search --set -f /${LIVEKITNAME}/boot/${VMLINUZNAME}
+    minios_prepare_boot
     set gfxpayload=\$gfxpayload
-    linux /${LIVEKITNAME}/boot/${VMLINUZNAME} ${DEFAULT_SETTINGS} ${BOOT_SETTINGS} perchdir=ask \$locale_param \$extra_params
+    linux /${LIVEKITNAME}/boot/${VMLINUZNAME} ${DEFAULT_SETTINGS} ${BOOT_SETTINGS} perchdir=ask \$minios_bootuuid_param \$locale_param \$extra_params
     initrd /${LIVEKITNAME}/boot/${INITRFSNAME}
 }
 menuentry "\$freshstart" --class live {
     echo \$loading
-    search --set -f /${LIVEKITNAME}/boot/${VMLINUZNAME}
+    minios_prepare_boot
     set gfxpayload=\$gfxpayload
-    linux /${LIVEKITNAME}/boot/${VMLINUZNAME} ${DEFAULT_SETTINGS} ${BOOT_SETTINGS} \$locale_param \$extra_params
+    linux /${LIVEKITNAME}/boot/${VMLINUZNAME} ${DEFAULT_SETTINGS} ${BOOT_SETTINGS} \$minios_bootuuid_param \$locale_param \$extra_params
     initrd /${LIVEKITNAME}/boot/${INITRFSNAME}
 }
 menuentry "\$copyram" --class ram {
     echo \$loading
-    search --set -f /${LIVEKITNAME}/boot/${VMLINUZNAME}
+    minios_prepare_boot
     set gfxpayload=\$gfxpayload
-    linux /${LIVEKITNAME}/boot/${VMLINUZNAME} ${DEFAULT_SETTINGS} ${BOOT_SETTINGS} toram \$locale_param \$extra_params
+    linux /${LIVEKITNAME}/boot/${VMLINUZNAME} ${DEFAULT_SETTINGS} ${BOOT_SETTINGS} toram \$minios_bootuuid_param \$locale_param \$extra_params
     initrd /${LIVEKITNAME}/boot/${INITRFSNAME}
 }
 
@@ -2842,39 +2868,41 @@ fi
 
 ${GRUB_TERMINAL_SETTINGS}
 
+${GRUB_PREPARE_BOOT}
+
 menuentry "Start MiniOS" --class resume {
     echo \$message
-    search --set -f /${LIVEKITNAME}/boot/${VMLINUZNAME}
+    minios_prepare_boot
     set gfxpayload=\$gfxpayload
-    linux /${LIVEKITNAME}/boot/${VMLINUZNAME} ${DEFAULT_SETTINGS} ${BOOT_SETTINGS} perchdir=resume
+    linux /${LIVEKITNAME}/boot/${VMLINUZNAME} ${DEFAULT_SETTINGS} ${BOOT_SETTINGS} perchdir=resume \$minios_bootuuid_param
     initrd /${LIVEKITNAME}/boot/${INITRFSNAME}
 }
 menuentry "Start a new session" --class new {
     echo \$message
-    search --set -f /${LIVEKITNAME}/boot/${VMLINUZNAME}
+    minios_prepare_boot
     set gfxpayload=\$gfxpayload
-    linux /${LIVEKITNAME}/boot/${VMLINUZNAME} ${DEFAULT_SETTINGS} ${BOOT_SETTINGS} perchdir=setup
+    linux /${LIVEKITNAME}/boot/${VMLINUZNAME} ${DEFAULT_SETTINGS} ${BOOT_SETTINGS} perchdir=setup \$minios_bootuuid_param
     initrd /${LIVEKITNAME}/boot/${INITRFSNAME}
 }
 menuentry "Choose a saved session" --class switch {
     echo \$message
-    search --set -f /${LIVEKITNAME}/boot/${VMLINUZNAME}
+    minios_prepare_boot
     set gfxpayload=\$gfxpayload
-    linux /${LIVEKITNAME}/boot/${VMLINUZNAME} ${DEFAULT_SETTINGS} ${BOOT_SETTINGS} perchdir=ask
+    linux /${LIVEKITNAME}/boot/${VMLINUZNAME} ${DEFAULT_SETTINGS} ${BOOT_SETTINGS} perchdir=ask \$minios_bootuuid_param
     initrd /${LIVEKITNAME}/boot/${INITRFSNAME}
 }
 menuentry "Start without saving" --class live {
     echo \$message
-    search --set -f /${LIVEKITNAME}/boot/${VMLINUZNAME}
+    minios_prepare_boot
     set gfxpayload=\$gfxpayload
-    linux /${LIVEKITNAME}/boot/${VMLINUZNAME} ${DEFAULT_SETTINGS} ${BOOT_SETTINGS}
+    linux /${LIVEKITNAME}/boot/${VMLINUZNAME} ${DEFAULT_SETTINGS} ${BOOT_SETTINGS} \$minios_bootuuid_param
     initrd /${LIVEKITNAME}/boot/${INITRFSNAME}
 }
 menuentry "Run from RAM" --class ram {
     echo \$message
-    search --set -f /${LIVEKITNAME}/boot/${VMLINUZNAME}
+    minios_prepare_boot
     set gfxpayload=\$gfxpayload
-    linux /${LIVEKITNAME}/boot/${VMLINUZNAME} ${DEFAULT_SETTINGS} ${BOOT_SETTINGS} toram
+    linux /${LIVEKITNAME}/boot/${VMLINUZNAME} ${DEFAULT_SETTINGS} ${BOOT_SETTINGS} toram \$minios_bootuuid_param
     initrd /${LIVEKITNAME}/boot/${INITRFSNAME}
 }
 

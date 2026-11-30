@@ -56,6 +56,19 @@ teardown() {
     [ "$output" = $'01-kernel.sb\n02-app.sb' ]
 }
 
+@test "second mount of the custom source partition does not override it with sibling minios" {
+    DATA="$WORK/data/systems/A"
+    mkdir -p "$DATA"
+    touch "$DATA/00-core.sb" "$MINIOS_PERCH_ROOT/minios/00-core.sb"
+    mounted_device() { echo /dev/test; }
+    mount() { printf '%s\n' "$*" >>"$WORK/mounts"; }
+    bind_perch_bundles "$DATA"
+    [ ! -e "$WORK/mounts" ]
+    mount_bundles "$DATA" "$BUNDLES"
+    grep -Fq "$DATA/00-core.sb" "$WORK/mounts"
+    ! grep -Fq "$MINIOS_PERCH_ROOT/minios" "$WORK/mounts"
+}
+
 @test "RAM boot mounts the copied modules rather than reopening the external store" {
     touch "$DATA/00-core.sb" "$MINIOS_PERCH_ROOT/minios/00-core.sb"
     printf 'toram perchtoram=off\n' >"$MINIOS_CMDLINE_FILE"

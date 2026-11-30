@@ -61,6 +61,7 @@ install() {
     ln -sf dynfilefs "${initdir}/bin/@mount.dynfilefs"
     inst_simple "$STATIC_BIN/minios-boot" "/bin/minios-boot"
     printf '%s\n' 'perch-storage-v1' >"${initdir}/etc/minios-initramfs-storage"
+    printf '%s\n' 'bootuuid-v1' >"${initdir}/etc/minios-initramfs-bootuuid"
 
     if [ "$MINIOS_CRYPT" = "true" ]; then
         if [ -n "${MINIOS_CRYPT_PAYLOAD_DIR:-}" ]; then

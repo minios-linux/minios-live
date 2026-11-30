@@ -50,6 +50,8 @@ debug_shell
 
 # copy to RAM if needed
 DATA="$(copy_to_ram "$DATA" "$CHANGES")" || fatal "Cannot copy system data to RAM"
+# Record the live data directory used after boot, including the RAM copy if selected.
+(umask 022; runtime_data_path "$DATA" >/minios-data-path) || fatal "Cannot publish MiniOS data path"
 debug_shell
 
 # setup persistent changes, if possible

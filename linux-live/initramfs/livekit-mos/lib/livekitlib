@@ -1058,13 +1058,21 @@ ask_disk() {
 #
 find_data_try() {
    debug_log "find_data_try" "$*"
-   local DRIVE FS FROM OPTIONS MOUNT
+   local DRIVE FS FROM OPTIONS MOUNT PREFERRED
+
+   # Without from=, try the bootuuid device before scanning other disks.
+   PREFERRED=""
+   if [ -n "${3:-}" ]; then
+      PREFERRED=$(blkid -U "$3" 2>/dev/null) || PREFERRED=""
+      if [ -z "$PREFERRED" ] && [ "${4:-}" = wait ] && [ ! -b /dev/mapper/ventoy ]; then return 0; fi
+   fi
 
    mkdir -p "$1"
 
    (
       # The Ventoy data partition may contain replacements, not a full system.
       [ ! -b /dev/mapper/ventoy ] || echo /dev/mapper/ventoy
+      [ -z "$PREFERRED" ] || printf '%s\n' "$PREFERRED"
       blkid /dev/sd* /dev/hd* /dev/vd* /dev/xvd* /dev/nvme* /dev/mmcblk* /dev/sr* /dev/mapper/* /dev/dm-* /dev/nbd* /dev/md* /dev/rbd* 2>/dev/null | sort | cut -d: -f 1
    ) | awk '!seen[$0]++' | while read DRIVE; do
       FROM="$2"
@@ -1090,12 +1098,15 @@ find_data_try() {
       OPTIONS="$(fs_options "$FS" ro)"
       MOUNT="$(mount_command "$FS")"
 
-      $MOUNT "$DRIVE" "$1" $OPTIONS 2>/dev/null
+      $MOUNT "$DRIVE" "$1" $OPTIONS 2>/dev/null || continue
 
       # if the FROM parameter is actual file, mount it again as loop (eg. iso)
       if [ -f "$1/$FROM" ]; then
          mkdir -p "$1/../iso"
-         mount -o loop,ro "$1/$FROM" "$1/../iso" 2>/dev/null
+         if ! mount -o loop,ro "$1/$FROM" "$1/../iso" 2>/dev/null; then
+            umount "$1" 2>/dev/null
+            continue
+         fi
          FROM="../iso/$LIVEKITNAME"
       fi
 
@@ -1108,8 +1119,8 @@ find_data_try() {
          return
       fi
 
-      # unmount twice, since there could be mounted ISO as loop too. If not, it doesn't hurt
-      umount "$1" 2>/dev/null
+      # Unmount the ISO before the partition that holds it.
+      [ "$FROM" != "../iso/$LIVEKITNAME" ] || umount "$1/../iso" 2>/dev/null
       umount "$1" 2>/dev/null
    done
 }
@@ -1121,7 +1132,7 @@ find_data_try() {
 #
 find_data() {
    debug_log "find_data" "$*"
-   local DATA FROM TIMEOUT
+   local DATA FROM TIMEOUT BOOTUUID WAIT
 
    FROM="$(cmdline_value from)"
 
@@ -1137,6 +1148,11 @@ find_data() {
       return
    fi
 
+   BOOTUUID=""
+   if [ -z "$FROM" ]; then
+      BOOTUUID=$(cmdline_value bootuuid)
+      case "$BOOTUUID" in *[!a-zA-Z0-9-]*|-*) BOOTUUID="" ;; esac
+   fi
    # If user wants to get asked, ask and periodically update list of devices
    # boot parameter specified as from=askdisk or from=askdisk/directory/where/system/is/installed
    FROM=$(ask_disk "$FROM" from)
@@ -1149,7 +1165,10 @@ find_data() {
    for TIMEOUT in $(seq 1 $1); do
       echo -n "." >&2 >/dev/tty1
       refresh_devs
-      DATA="$(find_data_try "$2" "$FROM")"
+      # Wait briefly for the bootuuid device, then try other disks in case the UUID is stale.
+      WAIT=""
+      if [ "$TIMEOUT" -le 3 ] && [ "$TIMEOUT" -lt "$1" ]; then WAIT=wait; fi
+      DATA="$(find_data_try "$2" "$FROM" "$BOOTUUID" "$WAIT")"
       if [ "$DATA" != "" ]; then
          echo "" >&2 >/dev/tty1
          # Use df to get device for DATA path, fallback to mounted_device for mount point
@@ -1162,6 +1181,21 @@ find_data() {
       sleep 1
    done
    echo "" >&2 >/dev/tty1
+}
+
+# Print the live data directory as it will appear after boot.
+# With toram this can be the RAM copy; from= alone can't tell us that.
+runtime_data_path() {
+   local TREE
+   [ -d "$1" ] || return 1
+   TREE=$(readlink -f "$1") || return 1
+   case "$TREE" in *'
+'*) return 1 ;; esac
+   case "$TREE" in
+      "$MEMORY/data"|"$MEMORY/data/"*|"$MEMORY/iso"|"$MEMORY/iso/"*|"$MEMORY/toram")
+         printf '/run/initramfs/memory%s\n' "${TREE#"$MEMORY"}" ;;
+      *) return 1 ;;
+   esac
 }
 
 # Check if data is found and exists
@@ -2360,6 +2394,22 @@ find_perch_data() {
    return 0
 }
 
+# Skip overrides if persistence uses the same device as the live data.
+# With a nested from= path, /minios on that device may belong to another installation.
+external_bundle_tree() {
+   local ROOT SRC DEV
+   [ -f "${MINIOS_PERCH_ROOT_FILE:-/run/perch_root}" ] || return 1
+   ROOT=$(cat "${MINIOS_PERCH_ROOT_FILE:-/run/perch_root}") || return 1
+   [ -d "$ROOT/$LIVEKITNAME" ] || return 1
+   SRC=$(mounted_device "$1")
+   DEV=$(mounted_device "$ROOT")
+   case "$SRC" in /dev/*)
+      if [ "$SRC" = "$DEV" ] || { [ -b "$SRC" ] && [ -b "$DEV" ] &&
+         [ "$(stat -Lc '%t:%T' "$SRC")" = "$(stat -Lc '%t:%T' "$DEV")" ]; }; then return 1; fi ;;
+   esac
+   printf '%s/%s\n' "$ROOT" "$LIVEKITNAME"
+}
+
 # Expose replacements at their system paths for image composition tools.
 # $1 = system data directory
 #
@@ -2367,9 +2417,7 @@ bind_perch_bundles() {
    local DATA PERCHDATA FILE
    [ -z "$(toram_mode)" ] || return 0
    DATA="$1"
-   [ -f "${MINIOS_PERCH_ROOT_FILE:-/run/perch_root}" ] || return 0
-   PERCHDATA="$(cat "${MINIOS_PERCH_ROOT_FILE:-/run/perch_root}")/$LIVEKITNAME"
-   [ -d "$PERCHDATA" ] || return 0
+   PERCHDATA=$(external_bundle_tree "$DATA") || return 0
    find_bundles "$DATA" "$PERCHDATA" | while IFS= read -r FILE; do
       [ -f "$DATA/$FILE" ] && [ -f "$PERCHDATA/$FILE" ] || continue
       [ ! "$DATA/$FILE" -ef "$PERCHDATA/$FILE" ] || continue
@@ -4776,10 +4824,7 @@ copy_to_ram() {
 
    RAM="$(dirname "$CHANGES")"/toram
    CMDLINE=$(cat "$MINIOS_CMDLINE_FILE")
-   PERCHDATA=""
-   if [ -f "${MINIOS_PERCH_ROOT_FILE:-/run/perch_root}" ]; then
-      PERCHDATA="$(cat "${MINIOS_PERCH_ROOT_FILE:-/run/perch_root}")/$LIVEKITNAME"
-   fi
+   PERCHDATA=$(external_bundle_tree "$DATA") || PERCHDATA=""
 
    # Function to copy filtered MiniOS data to RAM
    copy_filtered_bundles() {
@@ -4833,8 +4878,8 @@ copy_to_ram() {
       ;;
    esac
 
-   if ! persistence_requested && [ -n "$PERCHDATA" ]; then
-      umount "$(dirname "$PERCHDATA")" 2>/dev/null || true
+   if ! persistence_requested && [ -f "${MINIOS_PERCH_ROOT_FILE:-/run/perch_root}" ]; then
+      umount "$(cat "${MINIOS_PERCH_ROOT_FILE:-/run/perch_root}")" 2>/dev/null || true
    fi
 
    # Get mounted directory and device for $DATA
@@ -4980,8 +5025,8 @@ mount_bundles() {
    debug_log "mount_bundles"
    local PERCHDATA SOURCE
    PERCHDATA=""
-   if [ -z "$(toram_mode)" ] && [ -f "${MINIOS_PERCH_ROOT_FILE:-/run/perch_root}" ]; then
-      PERCHDATA="$(cat "${MINIOS_PERCH_ROOT_FILE:-/run/perch_root}")/$LIVEKITNAME"
+   if [ -z "$(toram_mode)" ]; then
+      PERCHDATA=$(external_bundle_tree "$1") || PERCHDATA=""
    fi
    echo_white_star
    echo "Mounting bundles"
@@ -5531,6 +5576,7 @@ prepare_initramfs_dracut() {
       echo "Persistence runtime state could not be preserved; session saving will be unavailable." >&2
    }
 
+   cp -p /minios-data-path run/initramfs/minios-data-path || fatal "Cannot publish MiniOS data path"
    # Copy /dracut-mos if exists
    [ -d /dracut-mos ] && cp -a /dracut-mos run/initramfs/ 2>/dev/null || true
 
@@ -5585,5 +5631,6 @@ prepare_initramfs_dracut() {
 
    # Preserve /memory by moving it into the new root's /run/initramfs
    mkdir -p run/initramfs/memory
-   mount --move "$MEMORY" run/initramfs/memory 2>/dev/null || mount --bind "$MEMORY" run/initramfs/memory
+   mount --move "$MEMORY" run/initramfs/memory 2>/dev/null || mount --rbind "$MEMORY" run/initramfs/memory || fatal "Cannot preserve MiniOS memory mounts"
+   [ -d ".$(cat /minios-data-path)" ] || fatal "Cannot access published MiniOS data path"
 }

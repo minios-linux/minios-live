@@ -521,6 +521,7 @@ fi
 # Storage policy lives in minios-boot and must be advertised by the initrd,
 # rather than guessed from the version of the userspace Configurator package.
 printf '%s\n' 'perch-storage-v1' >"$INITRAMFS/etc/minios-initramfs-storage"
+printf '%s\n' 'bootuuid-v1' >"$INITRAMFS/etc/minios-initramfs-bootuuid"
 
 # Before module unpacking
 if [ "$DECOMPRESS_MODULES" = "true" ] || [ "$COMPRESS_MODULES" = "true" ]; then
