@@ -17,6 +17,11 @@ if ! /condinapt -l "${SCRIPT_DIR}/packages.list" -c "${SCRIPT_DIR}/minios_build.
     exit 1
 fi
 
+if pkg_is_installed onboard && { pkg_is_installed lightdm-gtk-greeter-minios || pkg_is_installed lightdm-gtk-greeter; }; then
+    mkdir -p /etc/lightdm/lightdm-gtk-greeter.conf.d
+    printf '[greeter]\nkeyboard=onboard\n' >/etc/lightdm/lightdm-gtk-greeter.conf.d/60-minios-onboard.conf
+fi
+
 # Remove packaged distribution wallpapers while preserving MiniOS packages and rootcopy assets.
 for WALLPAPER_DIR in \
     /usr/share/backgrounds \

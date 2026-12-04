@@ -12,6 +12,11 @@ minios_desktop_remove_optional cinnamon-doc gnome-software gnome-software-plugin
     gnome-remote-desktop gnome-browser-connector
 minios_desktop_defaults cinnamon /usr/bin/gnome-terminal.wrapper nemo.desktop mousepad.desktop
 
+if pkg_is_installed onboard && { pkg_is_installed lightdm-gtk-greeter-minios || pkg_is_installed lightdm-gtk-greeter; }; then
+    mkdir -p /etc/lightdm/lightdm-gtk-greeter.conf.d
+    printf '[greeter]\nkeyboard=onboard\n' >/etc/lightdm/lightdm-gtk-greeter.conf.d/60-minios-onboard.conf
+fi
+
 test -x /usr/bin/cinnamon-session
 update-alternatives --install /usr/bin/x-session-manager x-session-manager /usr/bin/minios-cinnamon-session 90
 update-alternatives --set x-session-manager /usr/bin/minios-cinnamon-session

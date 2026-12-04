@@ -12,6 +12,8 @@ SET_U=""
 LIVEKITNAME="minios"
 BEXT="sb"
 OUTPUT_MODE="console"
+LEGACY_DPKG_MARKER="var/lib/dpkg/.minios-cumulative-status"
+LEGACY_DPKG_MARKER_VALUE="minios-cumulative-status 1"
 
 kernel_family_for_suite() {
     case "$1" in
@@ -220,11 +222,19 @@ common_variables() {
     declare_locales
 
     # List of variables passed to chroot.
-    VARIABLES="BUILD_SCRIPTS DEBIAN_FRONTEND_TYPE DESKTOP_ENVIRONMENT DISTRIBUTION DISTRIBUTION_PROFILE INIT_SYSTEM PACKAGE_VARIANT COMP_TYPE KERNEL KERNEL_VERSION KERNEL_ARCH KERNEL_AUTO_SELECT KERNEL_PROVIDER MINIOS_KERNEL_SERIES MINIOS_KERNEL_SERIES_RESOLVED KERNEL_DISTRIBUTION KERNEL_SOURCE_FAMILY KERNEL_SOURCE_SUITE KERNEL_APT_ARCH KERNEL_METAPACKAGE KERNEL_HEADER_METAPACKAGE KERNEL_REQUEST KERNEL_HEADER_REQUEST KERNEL_PACKAGE_VERSION KERNEL_SNAPSHOT_DATE KERNEL_UPDATE_POLICY KERNEL_PAYLOAD_MODE INSTALL_KERNEL KERNEL_FLAVOUR KERNEL_BUILD_DKMS INITRAMFS_BUILDER INITRAMFS_CRYPT LIVEKITNAME DISTRIBUTION_ARCH LOCALE LOCALES MULTILINGUAL LAYOUTDSC LAYOUTID LIVE_TIMEZONE MODULE LIVE_USERNAME LIVE_USER_PASSWORD LIVE_ROOT_PASSWORD LIVE_USER_PASSWORD_CRYPTED LIVE_ROOT_PASSWORD_CRYPTED BEXT EXPORT_LOGS USE_APT_CACHE USE_SHARED_APT_CACHE DEBUG_SET_ROOT_PASSWORD BOOTLOADER MENU_LANG USE_UBUNTU_PRO UBUNTU_PRO_TOKEN"
+    VARIABLES="BUILD_SCRIPTS DEBIAN_FRONTEND_TYPE DESKTOP_ENVIRONMENT DISTRIBUTION DISTRIBUTION_PROFILE INIT_SYSTEM PACKAGE_VARIANT COMP_TYPE KERNEL KERNEL_VERSION KERNEL_ARCH KERNEL_AUTO_SELECT KERNEL_PROVIDER MINIOS_KERNEL_SERIES MINIOS_KERNEL_SERIES_RESOLVED KERNEL_DISTRIBUTION KERNEL_SOURCE_FAMILY KERNEL_SOURCE_SUITE KERNEL_APT_ARCH KERNEL_METAPACKAGE KERNEL_HEADER_METAPACKAGE KERNEL_REQUEST KERNEL_HEADER_REQUEST KERNEL_PACKAGE_VERSION KERNEL_SNAPSHOT_DATE KERNEL_UPDATE_POLICY KERNEL_PAYLOAD_MODE INSTALL_KERNEL KERNEL_FLAVOUR KERNEL_BUILD_DKMS INITRAMFS_BUILDER INITRAMFS_CRYPT LIVEKITNAME DISTRIBUTION_ARCH LOCALE LOCALES MULTILINGUAL LAYOUTDSC LAYOUTID LIVE_TIMEZONE MODULE LIVE_USERNAME LIVE_USER_PASSWORD LIVE_ROOT_PASSWORD LIVE_USER_PASSWORD_CRYPTED LIVE_ROOT_PASSWORD_CRYPTED BEXT DECOMPOSE_DPKG_STATUS EXPORT_LOGS USE_APT_CACHE USE_SHARED_APT_CACHE DEBUG_SET_ROOT_PASSWORD BOOTLOADER MENU_LANG USE_UBUNTU_PRO UBUNTU_PRO_TOKEN"
 
     : "${container:=}"
     : "${MODULE:=}"
     : "${INIT_SYSTEM:=}"
+    : "${DECOMPOSE_DPKG_STATUS:=true}"
+    case "${DECOMPOSE_DPKG_STATUS}" in
+        true | false) ;;
+        *)
+            error "Unsupported DECOMPOSE_DPKG_STATUS: ${DECOMPOSE_DPKG_STATUS}; use true or false."
+            return 1
+            ;;
+    esac
     CONTAINER="false"
 
     if [[ (-f /.dockerenv || "${container}" = "podman") ]]; then
@@ -259,6 +269,8 @@ common_variables() {
         KERNEL_FLAVOUR="cloud"
     fi
 
+    # filter_modules changes these variables for individual modules.
+    BUILD_MODULE_FILTER_POLICY="${DESKTOP_ENVIRONMENT}:${PACKAGE_VARIANT}:${FILTER_MODULES:-false}:${FILTER_LEVEL:-}"
     : "${LIVE_MODULE_MODE:=merged}"
 
     case "${DISTRIBUTION}" in
@@ -1488,6 +1500,7 @@ BEXT="${BEXT}"
 DEBIAN_FRONTEND_TYPE="${DEBIAN_FRONTEND_TYPE}"
 LIVEKITNAME="${LIVEKITNAME}"
 MODULE="${MODULE}"
+DECOMPOSE_DPKG_STATUS="${DECOMPOSE_DPKG_STATUS:-true}"
 USE_APT_CACHE="${USE_APT_CACHE}"
 UBUNTU_PRO_REQUIRED="${PRO_REQUIRED}"
 DEBUG_SET_ROOT_PASSWORD="${DEBUG_SET_ROOT_PASSWORD}"
@@ -1820,6 +1833,9 @@ build_bootstrap() {
 
     directory_cleanup "${INSTALL_DIR}"
     directory_cleanup "${WORK_DIR}/image"
+    if [ -d "${WORK_DIR}/dpkg-inventory" ]; then
+        directory_cleanup "${WORK_DIR}/dpkg-inventory"
+    fi
 
     if [ "${USE_ROOTFS}" = "true" ]; then
         if [ -f "${ROOTFS_TARBALL}" ]; then
@@ -1910,7 +1926,7 @@ copy_build_scripts() {
     # Build scripts come from the host checkout; host uid/gid must not leak into the chroot.
     rsync -a --delete --no-owner --no-group --exclude='.git' "${BUILD_SCRIPTS_DIR}/" "${DESTINATION}/${BUILD_SCRIPTS}/"
 
-    cp $BUILD_CONF "${DESTINATION}/${BUILD_SCRIPTS}"
+    cp -- "${BUILD_CONF}" "${DESTINATION}/${BUILD_SCRIPTS}/build.conf"
 
     chmod +x "${DESTINATION}/${BUILD_SCRIPTS}/install-chroot"
 }
@@ -2122,45 +2138,61 @@ build_live() {
 
     [[ "${CONTAINER,,}" == "true" ]] && export SKIP_SETUP_HOST="false" && ensure_host_prerequisites
 
+    validate_cached_module_dpkg_status || return 1
+    if [ ! -f "${INSTALL_DIR}/var/lib/dpkg/status" ]; then
+        error "The core build root is missing its dpkg status file; rebuild the core build root."
+        return 1
+    fi
     copy_build_scripts
 
     mkdir -p "${WORK_DIR}/image/${LIVEKITNAME}"/{boot,changes,modules}
 
-    # A new-format core must also carry its consumer; never decompose an old
-    # published live-config installation merely because the host tool is new.
-    if [ -f "${INSTALL_DIR}/var/lib/dpkg/status" ]; then
+    local CORE_SOURCE="${INSTALL_DIR}" EXPORT_ROOT="" RESULT=0
+    local CORE_MODULE="${WORK_DIR}/image/${LIVEKITNAME}/00-core-${DISTRIBUTION_ARCH}.${BEXT}"
+    local -a DPKG_EXPORT_OPTIONS=()
+    if [ "${DECOMPOSE_DPKG_STATUS}" = true ]; then
+        # A decomposed core must also carry the live consumer and converter.
         local LIVE_CONFIG_VERSION
-        LIVE_CONFIG_VERSION=$(chroot "${INSTALL_DIR}" dpkg-query -W -f='${Version}' minios-live-config) || return 1
-        if ! dpkg --compare-versions "${LIVE_CONFIG_VERSION}" ge 12.0.0; then
+        if ! LIVE_CONFIG_VERSION=$(chroot "${INSTALL_DIR}" dpkg-query -W -f='${Version}' minios-live-config) ||
+            ! dpkg --compare-versions "${LIVE_CONFIG_VERSION}" ge 12.0.0; then
             error "Format-1 modules require minios-live-config >= 12.0.0 in the core build root."
             return 1
         fi
-    fi
+        if [ ! -x "${INSTALL_DIR}/usr/bin/minios-dpkg-state" ]; then
+            error "Format-1 modules require minios-dpkg-state in the core build root; rerun build-chroot."
+            return 1
+        fi
 
-    # Export through a private overlay: retain the ordinary dpkg database in
-    # the mutable core build tree, but never ship it in a module.
-    local EXPORT_ROOT RESULT=0
-    EXPORT_ROOT=$(mktemp -d "${WORK_DIR}/status-export.XXXXXX") || return 1
-    mkdir -p "${EXPORT_ROOT}"/{upper,work,merged}
-    mount -t overlay overlay -o "lowerdir=${INSTALL_DIR},upperdir=${EXPORT_ROOT}/upper,workdir=${EXPORT_ROOT}/work" "${EXPORT_ROOT}/merged" || {
-        rm -rf -- "${EXPORT_ROOT}"
-        return 1
-    }
-    if ! minios_module_dpkg_state pack "${EXPORT_ROOT}/merged" /dev/null; then
-        umount "${EXPORT_ROOT}/merged" || return 1
-        rm -rf -- "${EXPORT_ROOT}"
+        # Keep the mutable core database intact for subsequent builds.
+        EXPORT_ROOT=$(mktemp -d "${WORK_DIR}/status-export.XXXXXX") || return 1
+        CORE_SOURCE="${EXPORT_ROOT}/merged"
+        mkdir -p "${EXPORT_ROOT}"/{upper,work,merged}
+        mount -t overlay overlay -o "lowerdir=${INSTALL_DIR},upperdir=${EXPORT_ROOT}/upper,workdir=${EXPORT_ROOT}/work" "${CORE_SOURCE}" || {
+            rm -rf -- "${EXPORT_ROOT}"
+            return 1
+        }
+        minios_module_dpkg_state pack "${CORE_SOURCE}" /dev/null || RESULT=1
+    elif [ -e "${INSTALL_DIR}/var/lib/dpkg/status.d" ]; then
+        error "Cannot export a decomposed build root in legacy mode; rebuild the core build root."
         return 1
     fi
     # create compressed 00-core.sb
-    mkmod_corefs "${EXPORT_ROOT}/merged"
-    information "Compression of ${YELLOW}core${ENDCOLOR} data is in progress ..."
-    mksquashfs ${COREFS} "${WORK_DIR}/image/${LIVEKITNAME}/00-core-${DISTRIBUTION_ARCH}.${BEXT}" -comp "${COMP_TYPE}" ${ADDITIONAL_COMP_OPTS} -b 1024K -always-use-fragments -noappend -quiet -progress || {
-        error "Failed to compress ${YELLOW}core${ENDCOLOR} data."
-        RESULT=1
-    }
+    if [ "${RESULT}" -eq 0 ]; then
+        set_module_dpkg_export_options "${CORE_SOURCE}" true
+        information "Compression of ${YELLOW}core${ENDCOLOR} data is in progress ..."
+        if ! mkmod_corefs "${CORE_SOURCE}" ||
+            ! mksquashfs ${COREFS} "${CORE_MODULE}" -comp "${COMP_TYPE}" ${ADDITIONAL_COMP_OPTS} -b 1024K -always-use-fragments -noappend -quiet -progress "${DPKG_EXPORT_OPTIONS[@]}"; then
+            error "Failed to compress ${YELLOW}core${ENDCOLOR} data."
+            RESULT=1
+        elif [ "${REMOVE_DPKG_DB:-false}" = true ]; then
+            store_build_dpkg_inventory "${CORE_SOURCE}" "${CORE_MODULE}" || RESULT=1
+        fi
+    fi
     cd "${WORK_DIR}" || return 1
-    umount "${EXPORT_ROOT}/merged" || return 1
-    rm -rf -- "${EXPORT_ROOT}"
+    if [ -n "${EXPORT_ROOT}" ]; then
+        umount "${CORE_SOURCE}" || return 1
+        rm -rf -- "${EXPORT_ROOT}"
+    fi
     return "${RESULT}"
 }
 
@@ -3927,6 +3959,7 @@ ${LOCALIZED_CONTENT}"
 build_boot() {
     current_process
 
+    validate_cached_module_dpkg_status boot || return 1
     validate_kernel_lock || exit 1
 
     [[ "${CONTAINER,,}" == "true" ]] && export SKIP_SETUP_HOST="false" && ensure_host_prerequisites
@@ -4190,6 +4223,7 @@ build_iso() {
         error "Missing ${WORK_DIR}/image/${LIVEKITNAME}/config.conf. Run build-config before build-iso."
         exit 1
     fi
+    validate_cached_module_dpkg_status iso || return 1
 
     cd "${WORK_DIR}/image" || exit 1
     mkdir -p "${ISO_DIR}"
@@ -4785,10 +4819,6 @@ chroot_cleanup() {
     # Remove all files in /var/log/, except for xrdp.log
     find "${BASE_PATH}/var/log/" -type f ! -name "xrdp.log" -exec rm -f {} \; 2>/dev/null
 
-    if [ "${REMOVE_DPKG_DB}" = "true" ]; then
-        rm -rf "${BASE_PATH}/var/lib/dpkg" 2>/dev/null
-    fi
-
     if [ "${REMOVE_LARGE_ICONS}" = "true" ]; then
         if [ -d "${BASE_PATH}/usr/share/icons" ]; then
             find "${BASE_PATH}/usr/share/icons/" -type d \
@@ -5021,6 +5051,192 @@ minios_module_dpkg_state() {
     /usr/bin/minios-dpkg-state "$@"
 }
 
+module_dpkg_inventory_key() {
+    # Bind build-only state to the exact local artifact and export settings.
+    local POLICY="" ID
+    if [ "${REMOVE_DPKG_DB:-false}" = false ]; then
+        POLICY="${BUILD_MODULE_FILTER_POLICY:-}"
+    fi
+    ID=$(stat -Lc "%d:%i:%s:%y" -- "$1") || return 1
+    printf '%s:%s:%s %s\n' "${DECOMPOSE_DPKG_STATUS}" "${REMOVE_DPKG_DB:-false}" "${POLICY}" "${ID}"
+}
+
+store_build_dpkg_inventory() {
+    local SOURCE="$1" MODULE_PATH="$2"
+    local STORE="${WORK_DIR}/dpkg-inventory"
+    local INVENTORY="${STORE}/${MODULE_PATH##*/}" TEMP
+    mkdir -p "${STORE}" || return 1
+    TEMP=$(mktemp -d "${STORE}/.inventory.XXXXXX") || return 1
+    if [ -n "${SOURCE}" ] && [ -d "${SOURCE}/var/lib/dpkg" ]; then
+        if ! mkdir -p "${TEMP}/var/lib" ||
+            ! cp -a "${SOURCE}/var/lib/dpkg" "${TEMP}/var/lib/"; then
+            rm -rf -- "${TEMP}"
+            return 1
+        fi
+    fi
+    if ! module_dpkg_inventory_key "${MODULE_PATH}" >"${TEMP}/module" ||
+        { [[ -e "${INVENTORY}" || -L "${INVENTORY}" ]] && ! rm -rf -- "${INVENTORY}"; } ||
+        ! mv -T -- "${TEMP}" "${INVENTORY}"; then
+        rm -rf -- "${TEMP}"
+        return 1
+    fi
+}
+
+require_build_dpkg_inventory() {
+    local MODULE_PATH="$1" EXPECTED
+    local METADATA="${WORK_DIR}/dpkg-inventory/${MODULE_PATH##*/}/module"
+    EXPECTED=$(module_dpkg_inventory_key "${MODULE_PATH}") || return 1
+    if ! [ -f "${METADATA}" ] || [ "$(<"${METADATA}")" != "${EXPECTED}" ]; then
+        error "Missing or incompatible build dpkg inventory for ${MODULE_PATH}; rebuild the complete module chain (./minios-live -) or use a different BUILD_DIR."
+        return 1
+    fi
+}
+
+set_module_dpkg_export_options() {
+    local SOURCE="$1" CUMULATIVE="$2"
+    if [ "${REMOVE_DPKG_DB:-false}" = true ]; then
+        DPKG_EXPORT_OPTIONS=(-wildcards -e var/lib/dpkg)
+    elif [ "${DECOMPOSE_DPKG_STATUS}" = false ] && [ "${CUMULATIVE}" = true ] &&
+        [ -f "${SOURCE}/var/lib/dpkg/status" ]; then
+        DPKG_EXPORT_OPTIONS=(-p "${LEGACY_DPKG_MARKER} f 0644 0 0 echo ${LEGACY_DPKG_MARKER_VALUE}")
+    else
+        # A build payload may have copied a marker from a lower layer.
+        DPKG_EXPORT_OPTIONS=(-wildcards -e "${LEGACY_DPKG_MARKER}")
+    fi
+}
+
+record_module_dpkg_build_state() {
+    local SOURCE="$1" MODULE_PATH="$2" CUMULATIVE="$3"
+    if [ "${REMOVE_DPKG_DB:-false}" = true ]; then
+        store_build_dpkg_inventory "${SOURCE}" "${MODULE_PATH}"
+    elif [ "${DECOMPOSE_DPKG_STATUS}" = false ] && [ "${CUMULATIVE}" = false ] &&
+        [ -f "${SOURCE}/var/lib/dpkg/status" ]; then
+        # Record intentional independence privately. An older unmarked cached
+        # system layer is otherwise indistinguishable from a cumulative one.
+        store_build_dpkg_inventory "" "${MODULE_PATH}"
+    fi
+}
+
+is_environment_module_artifact() {
+    [ -n "${BUILD_SCRIPTS_DIR:-}" ] && [ -n "${DESKTOP_ENVIRONMENT:-}" ] || return 1
+    local ARTIFACT="${1##*/}" ENTRY KEY
+    for ENTRY in "${BUILD_SCRIPTS_DIR}/environments/${DESKTOP_ENVIRONMENT}"/*; do
+        [ -d "${ENTRY}" ] || continue
+        KEY="${ENTRY##*/}"
+        KEY="${KEY#*-}"
+        case "${ARTIFACT}" in
+            [0-9][0-9]-"${KEY}"."${BEXT}" | [0-9][0-9]-"${KEY}"-*."${BEXT}") return 0 ;;
+        esac
+    done
+    return 1
+}
+
+validate_cached_module_dpkg_status() (
+    local MODULE_PATH EXPECTED_PATH INCOMPATIBLE_PATH STATUS_PATHS
+    local IMAGE="${WORK_DIR}/image/${LIVEKITNAME}"
+    local CORE_MODULE="${IMAGE}/00-core-${DISTRIBUTION_ARCH}.${BEXT}"
+    local INDEPENDENT_SYSTEM_MODULE=""
+    shopt -s nullglob
+    local -a MODULES=("${IMAGE}"/*."${BEXT}")
+
+    if [[ "${1:-}" = boot || "${1:-}" = iso ]]; then
+        # Both initramfs builders also load modules/ recursively, including
+        # hidden paths and symlinks. Persistence under changes/ is separate.
+        shopt -s globstar dotglob
+        MODULES+=("${IMAGE}"/modules/**/*."${BEXT}")
+    fi
+    if [ "${DECOMPOSE_DPKG_STATUS}" = true ]; then
+        INCOMPATIBLE_PATH=var/lib/dpkg/status
+        EXPECTED_PATH=var/lib/dpkg/status.d
+    else
+        INCOMPATIBLE_PATH=var/lib/dpkg/status.d
+        EXPECTED_PATH=var/lib/dpkg/status
+    fi
+
+    # Check the artifacts themselves so earlier builds without a format stamp
+    # are covered. Modules with no database can be used in either mode.
+    for MODULE_PATH in "${MODULES[@]}"; do
+        [[ -f "${MODULE_PATH}" || -L "${MODULE_PATH}" ]] || continue
+        local -a INSPECT_PATHS=("${INCOMPATIBLE_PATH}" "${EXPECTED_PATH}" "${LEGACY_DPKG_MARKER}")
+        local STRIPPED=false
+        if [ "${REMOVE_DPKG_DB:-false}" = true ] && [ "${MODULE_PATH%/*}" = "${IMAGE}" ]; then
+            INSPECT_PATHS=(var/lib/dpkg)
+            STRIPPED=true
+        fi
+        STATUS_PATHS=$(unsquashfs -ls "${MODULE_PATH}" "${INSPECT_PATHS[@]}") || {
+            error "Cannot inspect the dpkg database in ${MODULE_PATH}."
+            return 1
+        }
+        if grep -Fxq "squashfs-root/${INCOMPATIBLE_PATH}" <<<"${STATUS_PATHS}"; then
+            error "The dpkg database in ${MODULE_PATH} is incompatible with DECOMPOSE_DPKG_STATUS=${DECOMPOSE_DPKG_STATUS}; rebuild the complete module chain (./minios-live -) or use a different BUILD_DIR."
+            return 1
+        fi
+        if [ "${STRIPPED}" = true ]; then
+            if grep -Fxq squashfs-root/var/lib/dpkg <<<"${STATUS_PATHS}"; then
+                error "The dpkg database in ${MODULE_PATH} is incompatible with REMOVE_DPKG_DB=true; rebuild the complete module chain (./minios-live -) or use a different BUILD_DIR."
+                return 1
+            fi
+            if [ "${1:-}" != iso ]; then
+                require_build_dpkg_inventory "${MODULE_PATH}" || return 1
+            fi
+        elif [ "${MODULE_PATH}" = "${CORE_MODULE}" ] &&
+            ! grep -Fxq "squashfs-root/${EXPECTED_PATH}" <<<"${STATUS_PATHS}"; then
+            error "The core module has no dpkg database; rebuild the complete module chain (./minios-live -) or use a different BUILD_DIR."
+            return 1
+        fi
+        local SYSTEM_MODULE=false
+        if [ "${DECOMPOSE_DPKG_STATUS}" = false ] && [ "${MODULE_PATH%/*}" = "${IMAGE}" ] &&
+            { [ "${MODULE_PATH}" = "${CORE_MODULE}" ] || is_environment_module_artifact "${MODULE_PATH}"; }; then
+            SYSTEM_MODULE=true
+        fi
+        if grep -Fxq "squashfs-root/${LEGACY_DPKG_MARKER}" <<<"${STATUS_PATHS}"; then
+            if [ "${DECOMPOSE_DPKG_STATUS}" != false ] ||
+                ! grep -Fxq "squashfs-root/${EXPECTED_PATH}" <<<"${STATUS_PATHS}" ||
+                ! unsquashfs -cat "${MODULE_PATH}" "${LEGACY_DPKG_MARKER}" |
+                    cmp -s - <(printf '%s\n' "${LEGACY_DPKG_MARKER_VALUE}"); then
+                error "Invalid cumulative dpkg status marker in ${MODULE_PATH}; rebuild the complete module chain (./minios-live -) or use a different BUILD_DIR."
+                return 1
+            fi
+            if [ "${SYSTEM_MODULE}" = true ] && [ -n "${INDEPENDENT_SYSTEM_MODULE}" ]; then
+                error "Cumulative module ${MODULE_PATH} follows independent system module ${INDEPENDENT_SYSTEM_MODULE}; rebuild the complete module chain (./minios-live -) or use a different BUILD_DIR."
+                return 1
+            fi
+        elif [ "${DECOMPOSE_DPKG_STATUS}" = false ] && [ "${STRIPPED}" = false ]; then
+            if [ "${MODULE_PATH}" = "${CORE_MODULE}" ]; then
+                error "The legacy core has no cumulative dpkg status marker; rebuild the complete module chain (./minios-live -) or use a different BUILD_DIR."
+                return 1
+            fi
+            if [ "${SYSTEM_MODULE}" = true ] &&
+                grep -Fxq "squashfs-root/${EXPECTED_PATH}" <<<"${STATUS_PATHS}"; then
+                require_build_dpkg_inventory "${MODULE_PATH}" || return 1
+                INDEPENDENT_SYSTEM_MODULE="${MODULE_PATH}"
+            fi
+        fi
+    done
+)
+
+# The marked chain is authoritative only when every preceding package layer
+# was included and itself represents a cumulative snapshot.
+legacy_module_has_complete_predecessors() {
+    [ "${DECOMPOSE_DPKG_STATUS}" = false ] &&
+        [ "${REMOVE_DPKG_DB:-false}" = false ] &&
+        [ "${FILTER_MODULES:-false}" = false ] &&
+        [[ "${MODULE}" = 0[0-9]-* && "${MODULE#*-}" != debug ]] || return 1
+
+    local PATHNAME BUNDLE
+    local CORE_BUNDLE="${OVERLAYS}/bundles/00-core-${DISTRIBUTION_ARCH}"
+    [[ ":${MODULES_LIST}:" == *":${CORE_BUNDLE}:"* ]] || return 1
+    [ -f "${CORE_BUNDLE}/var/lib/dpkg/status" ] || return 1
+    for PATHNAME in "${WORK_DIR}/image/${LIVEKITNAME}"/*."${BEXT}"; do
+        BUNDLE="${PATHNAME##*/}"
+        BUNDLE="${OVERLAYS}/bundles/${BUNDLE%."${BEXT}"}"
+        [ -f "${BUNDLE}/var/lib/dpkg/status" ] || continue
+        [[ ":${MODULES_LIST}:" == *":${BUNDLE}:"* ]] || return 1
+        [ ! -L "${BUNDLE}/${LEGACY_DPKG_MARKER}" ] &&
+            cmp -s "${BUNDLE}/${LEGACY_DPKG_MARKER}" <(printf '%s\n' "${LEGACY_DPKG_MARKER_VALUE}") || return 1
+    done
+}
+
 # This function filters and lists modules based on package variant and other conditions like filter modules configuration.
 filter_modules() {
     current_function
@@ -5096,12 +5312,32 @@ overlay_chroot_mount_fs() {
     filter_modules "${OVERLAYS}/bundles/"
     MODULES_LIST=${MODULES_LIST/%:/}
     toggle_shell_options e
+
+    if [ "${REMOVE_DPKG_DB:-false}" = true ]; then
+        local -a LOWERS
+        local LOWER MODULE_PATH INVENTORY
+        IFS=: read -r -a LOWERS <<<"${MODULES_LIST}"
+        MODULES_LIST=""
+        for LOWER in "${LOWERS[@]}"; do
+            MODULE_PATH="${WORK_DIR}/image/${LIVEKITNAME}/${LOWER##*/}.${BEXT}"
+            [ -f "${MODULE_PATH}" ] || continue
+            require_build_dpkg_inventory "${MODULE_PATH}" || return 1
+            INVENTORY="${WORK_DIR}/dpkg-inventory/${MODULE_PATH##*/}"
+            if [ -d "${INVENTORY}/var/lib/dpkg" ]; then
+                MODULES_LIST+="${INVENTORY}:"
+            fi
+            MODULES_LIST+="${LOWER}:"
+        done
+        MODULES_LIST=${MODULES_LIST%:}
+    fi
+
     mkdir -p "${OVERLAY[upper]}" "${OVERLAY[work]}" "${OVERLAY[merged]}"
     mount -t overlay overlay -o lowerdir="${MODULES_LIST}",upperdir="${OVERLAY[upper]}",workdir="${OVERLAY[work]}" "${OVERLAY[merged]}"
 
-    # New modules contain only status.d deltas. Materialize the complete
-    # baseline before any package operation, and retain it across remounts.
-    minios_module_dpkg_state prepare-lowers "${OVERLAY[merged]}" "${MODULES_LIST}" || return 1
+    if [ "${DECOMPOSE_DPKG_STATUS}" = true ]; then
+        # Materialize the complete status before any package operation.
+        minios_module_dpkg_state prepare-lowers "${OVERLAY[merged]}" "${MODULES_LIST}" || return 1
+    fi
 
     setup_chroot_environment "${OVERLAY[merged]}"
 
@@ -5295,10 +5531,13 @@ build_modules() {
 
     # Initialize local variables for names, versions, and paths
     local VMLINUZNAME INITRFSNAME PACKAGE VERSION BUNDLE FILENAME KEEP_DIRS OVERLAY DIR
-    local MODULE_CHAIN_INVALIDATED=false MODULE_PRESENT
+    local MODULE_CHAIN_INVALIDATED=false MODULE_PRESENT CUMULATIVE
+    local -a DPKG_EXPORT_OPTIONS=()
 
     # If running inside a container, install host prerequisites first
     [[ "${CONTAINER,,}" == "true" ]] && export SKIP_SETUP_HOST="false" && ensure_host_prerequisites
+
+    validate_cached_module_dpkg_status || return 1
 
     # Keep incremental module rebuilds in sync with the current build scripts.
     copy_build_scripts
@@ -5306,17 +5545,6 @@ build_modules() {
     # Define environment and overlay directories
     ENVIRONMENTS="${BUILD_SCRIPTS_DIR}/environments/${DESKTOP_ENVIRONMENT}"
     OVERLAYS="${WORK_DIR}/overlays"
-
-    # Never silently reuse old package-bearing images after changing formats.
-    # Runtime kernel payloads are intentionally database-free.
-    local CACHED_MODULE
-    for CACHED_MODULE in "${WORK_DIR}/image/${LIVEKITNAME}"/*."${BEXT}"; do
-        [ -f "${CACHED_MODULE}" ] || continue
-        if unsquashfs -cat "${CACHED_MODULE}" var/lib/dpkg/status >/dev/null 2>&1; then
-            error "Legacy dpkg database in ${CACHED_MODULE}; rebuild the complete module chain with format 1."
-            return 1
-        fi
-    done
 
     # Change into the environment directory or exit if it fails
     cd "${ENVIRONMENTS}" || {
@@ -5361,6 +5589,10 @@ build_modules() {
 
             overlay_cleanup
             overlay_chroot_mount_fs
+            CUMULATIVE=false
+            if legacy_module_has_complete_predecessors; then
+                CUMULATIVE=true
+            fi
 
             if [[ "${MODULE}" == *"kernel"* ]]; then
                 rm -f "${WORK_DIR}/kernel.lock.pending"
@@ -5559,14 +5791,15 @@ build_modules() {
                 fi
 
                 information "Compression of ${YELLOW}${MODULE}${ENDCOLOR} module data is in progress ..."
-                # Runtime kernel payloads have no dpkg database. Full diagnostic
-                # payloads and other build-script payloads must use format 1.
-                minios_module_dpkg_state pack "${OVERLAY[merged]}/squashfs-root" \
-                    "${OVERLAY[merged]}/var/lib/dpkg/.minios-build/status.base" || exit 1
+                if [ "${DECOMPOSE_DPKG_STATUS}" = true ]; then
+                    minios_module_dpkg_state pack "${OVERLAY[merged]}/squashfs-root" \
+                        "${OVERLAY[merged]}/var/lib/dpkg/.minios-build/status.base" || exit 1
+                fi
+                set_module_dpkg_export_options "${OVERLAY[merged]}/squashfs-root" "${CUMULATIVE}"
                 mksquashfs "${OVERLAY[merged]}/squashfs-root" \
                     "${OVERLAY[merged]}/${MODULE}.${BEXT}" \
                     -comp "${COMP_TYPE}" ${ADDITIONAL_COMP_OPTS} \
-                    -b 1024K -always-use-fragments -noappend -quiet -progress || {
+                    -b 1024K -always-use-fragments -noappend -quiet -progress "${DPKG_EXPORT_OPTIONS[@]}" || {
                     error "Failed to compress ${YELLOW}${MODULE}${ENDCOLOR} module data."
                     exit 1
                 }
@@ -5679,20 +5912,24 @@ build_modules() {
             # Copy built module to the target image directory
             if [ -f "${ENVIRONMENTS}/${MODULE}/build" ]; then
                 if [[ "${MODULE}" == *"kernel"* ]]; then
-                    rm -f -- "${WORK_DIR}/image/${LIVEKITNAME}/${MODULE}-${KERNEL}.${BEXT}.new"
+                    FILENAME="${MODULE}-${KERNEL}.${BEXT}"
+                    rm -f -- "${WORK_DIR}/image/${LIVEKITNAME}/${FILENAME}.new"
                     cp "${OVERLAY[upper]}/${MODULE}.${BEXT}" \
-                        "${WORK_DIR}/image/${LIVEKITNAME}/${MODULE}-${KERNEL}.${BEXT}.new" || exit 1
-                    mv "${WORK_DIR}/image/${LIVEKITNAME}/${MODULE}-${KERNEL}.${BEXT}.new" \
-                        "${WORK_DIR}/image/${LIVEKITNAME}/${MODULE}-${KERNEL}.${BEXT}" || exit 1
+                        "${WORK_DIR}/image/${LIVEKITNAME}/${FILENAME}.new" || exit 1
+                    mv "${WORK_DIR}/image/${LIVEKITNAME}/${FILENAME}.new" \
+                        "${WORK_DIR}/image/${LIVEKITNAME}/${FILENAME}" || exit 1
                     [ -f "${WORK_DIR}/kernel.lock.pending" ] || {
                         error "Kernel lock was not staged"
                         exit 1
                     }
                     mv "${WORK_DIR}/kernel.lock.pending" "${WORK_DIR}/kernel.lock" || exit 1
                 else
+                    FILENAME="${MODULE_NAME}-${DISTRIBUTION_ARCH}.${BEXT}"
                     cp "${OVERLAY[upper]}/${MODULE}.${BEXT}" \
-                        "${WORK_DIR}/image/${LIVEKITNAME}/${MODULE_NAME}-${DISTRIBUTION_ARCH}.${BEXT}"
+                        "${WORK_DIR}/image/${LIVEKITNAME}/${FILENAME}"
                 fi
+                record_module_dpkg_build_state "${OVERLAY[merged]}/squashfs-root" \
+                    "${WORK_DIR}/image/${LIVEKITNAME}/${FILENAME}" "${CUMULATIVE}" || exit 1
             fi
 
             # Deactivate Ubuntu Pro and clean up traces before compression
@@ -5708,8 +5945,10 @@ build_modules() {
             # Cleanup chroot for non-build modules
             if [ ! -f "${ENVIRONMENTS}/${MODULE}/build" ]; then
                 chroot_cleanup module
-                # Upper is now unmounted; conversion cannot modify a live union.
-                minios_module_dpkg_state pack "${OVERLAY[upper]}" || exit 1
+                if [ "${DECOMPOSE_DPKG_STATUS}" = true ]; then
+                    # Upper is now unmounted; conversion cannot modify a live union.
+                    minios_module_dpkg_state pack "${OVERLAY[upper]}" || exit 1
+                fi
             fi
 
             mkmod_corefs "${OVERLAY[upper]}"
@@ -5724,12 +5963,15 @@ build_modules() {
                             FILENAME="${MODULE_NAME}-${DISTRIBUTION_ARCH}.${BEXT}"
                         fi
                         information "Compressing ${YELLOW}${MODULE}${ENDCOLOR} module data as ${CYAN}${FILENAME}${ENDCOLOR} ..."
+                        set_module_dpkg_export_options "${OVERLAY[upper]}" "${CUMULATIVE}"
                         mksquashfs ${COREFS} "${WORK_DIR}/image/${LIVEKITNAME}/${FILENAME}" \
                             -comp "${COMP_TYPE}" ${ADDITIONAL_COMP_OPTS} \
-                            -b 1024K -always-use-fragments -noappend -quiet -progress || {
+                            -b 1024K -always-use-fragments -noappend -quiet -progress "${DPKG_EXPORT_OPTIONS[@]}" || {
                             error "Failed to compress ${YELLOW}${MODULE}${ENDCOLOR} module data."
                             exit 1
                         }
+                        record_module_dpkg_build_state "${OVERLAY[upper]}" \
+                            "${WORK_DIR}/image/${LIVEKITNAME}/${FILENAME}" "${CUMULATIVE}" || exit 1
                     else
                         warning "${MAGENTA}${OVERLAY[upper]}${ENDCOLOR} is empty. Nothing to do."
                     fi

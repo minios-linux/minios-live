@@ -9,6 +9,11 @@ SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
 minios_desktop_install_packages "$SCRIPT_DIR"
 minios_desktop_remove_optional lxqt-admin lxqt-about
 minios_desktop_defaults lxqt /usr/bin/qterminal pcmanfm-qt.desktop featherpad.desktop
+if pkg_is_installed onboard && { pkg_is_installed lightdm-gtk-greeter-minios || pkg_is_installed lightdm-gtk-greeter; }; then
+    mkdir -p /etc/lightdm/lightdm-gtk-greeter.conf.d
+    printf '[greeter]\nkeyboard=onboard\n' >/etc/lightdm/lightdm-gtk-greeter.conf.d/60-minios-onboard.conf
+fi
+
 minios_desktop_openbox_defaults lxqt qterminal pcmanfm-qt lxqt-runner lxqt-leave
 
 test -x /usr/bin/startlxqt

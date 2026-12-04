@@ -895,6 +895,7 @@ EOF
     touch "${BUILD_SCRIPTS_DIR}/minioslib"
     current_process() { :; }
     copy_build_scripts() { :; }
+    validate_cached_module_dpkg_status() { :; }
     information() { :; }
     overlay_cleanup() { return 1; }
 
@@ -920,6 +921,7 @@ EOF
     printf '%s\n' 'PACKAGE_VARIANT=standard' >"${environment}/05-apps/skip_conditions.conf"
     current_process() { :; }
     copy_build_scripts() { :; }
+    validate_cached_module_dpkg_status() { :; }
     information() { :; }
     overlay_cleanup() { return 1; }
 

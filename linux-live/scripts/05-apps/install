@@ -55,11 +55,6 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
-if [ -x /usr/bin/onboard ] && [ -x /usr/sbin/lightdm-gtk-greeter ]; then
-    mkdir -p /etc/lightdm/lightdm-gtk-greeter.conf.d
-    printf '[greeter]\nkeyboard=onboard\n' >/etc/lightdm/lightdm-gtk-greeter.conf.d/60-minios-onboard.conf
-fi
-
 if [ -f "/usr/share/applications/yad-icon-browser.desktop" ]; then
     rm -f /usr/share/applications/yad-icon-browser.desktop
 fi

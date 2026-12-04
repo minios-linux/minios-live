@@ -12,6 +12,11 @@ minios_desktop_remove_optional gnome-software gnome-software-plugin-flatpak \
     gnome-user-docs gnome-getting-started-docs evolution evolution-data-server
 minios_desktop_defaults gnome /usr/bin/gnome-terminal.wrapper org.gnome.Nautilus.desktop mousepad.desktop
 
+if pkg_is_installed onboard && { pkg_is_installed lightdm-gtk-greeter-minios || pkg_is_installed lightdm-gtk-greeter; }; then
+    mkdir -p /etc/lightdm/lightdm-gtk-greeter.conf.d
+    printf '[greeter]\nkeyboard=onboard\n' >/etc/lightdm/lightdm-gtk-greeter.conf.d/60-minios-onboard.conf
+fi
+
 minios_desktop_dconf_profile
 cat >/etc/dconf/db/minios.d/00-desktop <<EOF
 [org/gnome/desktop/interface]
