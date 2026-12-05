@@ -17,6 +17,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists."
+            exit 0
+          fi
           notes="release-notes/RELEASE_NOTES_${GITHUB_REF_NAME}.md"
           if [[ -f "$notes" ]]; then
             args=(--notes-file "$notes")
