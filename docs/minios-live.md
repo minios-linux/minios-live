@@ -88,6 +88,15 @@ sudo BUILD_CONF=/absolute/path/build.conf BUILD_DIR=/srv/minios-build ./minios-l
 
 Configuration files are sourced as Bash and must be trusted.
 
+### Package database and live module modes
+
+- `DECOMPOSE_DPKG_STATUS=true` (the default) stores package state as format-1 records in `var/lib/dpkg/status.d/`. These builds need `minios-dpkg-state` on the host and include it in `00-core`.
+- `DECOMPOSE_DPKG_STATUS=false` keeps ordinary `var/lib/dpkg/status` files and skips the host converter preflight. In `merged` mode, current `minios-live-config` uses the latest active system snapshot marked with `var/lib/dpkg/.minios-cumulative-status` and combines it with unmarked independent module status files. This preserves package removals made in later cumulative system modules. Layers built with an incomplete set of predecessors remain unmarked.
+- `LIVE_MODULE_MODE` independently selects `simple` or `merged` live integration. Format-1 records are materialized as an ordinary dpkg status file even in `simple` mode.
+- `REMOVE_DPKG_DB=true` omits the database from published system modules. The builder keeps a private inventory in `build/<target>/dpkg-inventory/` for dependent stages.
+
+Use a complete rebuild or a new `BUILD_DIR` when switching database formats, changing `REMOVE_DPKG_DB`, or replacing older legacy system modules. The builder rejects incompatible cached modules.
+
 Software for additional modules is selected through each module's `packages.list`. Add a module under `linux-live/scripts/` and link it into the intended directory under `linux-live/environments/`.
 
 `build-modules` skips a module when its SquashFS artifact already exists. After changing a module, remove its existing artifact from `build/<target>/image/<livekit-name>/` before running `build-modules`; the builder then invalidates the following module chain. Kernel module rebuilding is handled separately by the builder.

@@ -12,7 +12,6 @@ Homepage: https://minios.dev
 Package: minios-live
 Architecture: amd64
 Depends: ${misc:Depends},
-         minios-dpkg-state (>= 12.0.2),
          sudo,
          apt,
          debootstrap,
@@ -35,7 +34,7 @@ Depends: ${misc:Depends},
          cpio,
          openssl,
          sbsigntool
-Suggests: apt-cacher-ng, reprepro, python3, net-tools
+Suggests: apt-cacher-ng, reprepro, python3, net-tools, minios-dpkg-state (>= 12.0.2)
 Description: build bootable MiniOS images
  MiniOS Live is the MiniOS 6 image build system. It creates modular bootable
  images for the supported Debian, Ubuntu and Devuan suites, with systemd or
