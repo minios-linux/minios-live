@@ -44,10 +44,12 @@ jobs:
           VARIANT: ${{ inputs.variant }}
           ARCH: ${{ inputs.arch }}
         run: |
-          export RELEASE_VERSION="${TAG#v}"
-          sudo -E ./minios-cmd -d trixie -a "$ARCH" -de "$DESKTOP" -pv "$VARIANT" -c zstd -dkms -kl -ib dracut
+          version="${TAG#v}"
+          sudo env RELEASE_VERSION="$version" ./minios-cmd -d trixie -a "$ARCH" -de "$DESKTOP" -pv "$VARIANT" -c zstd -dkms -kl -ib dracut
           cd build/iso
-          sha256sum --check -- ./*.iso.sha256
+          iso="minios-trixie-${DESKTOP}-${VARIANT}-${ARCH}-${version}.iso"
+          test -f "$iso"
+          sha256sum --check -- "$iso.sha256"
 
       - uses: actions/upload-artifact@v4
         with:
