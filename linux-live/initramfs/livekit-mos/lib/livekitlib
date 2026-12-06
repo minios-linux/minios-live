@@ -3889,10 +3889,30 @@ persistent_changes() {
       luks_mapper_ready "$CRYPT_MAPPER"
    }
 
+   luks_open_with_password() (
+      # Reopening after growth runs after the password prompt restored xtrace.
+      # Limit trace suppression to the commands that consume the secret.
+      set +x
+      local SOURCE="$1" ERROR STATUS
+      [ -n "$LUKS_PASSWORD" ] || return 1
+      ERROR=$(printf '%s' "$LUKS_PASSWORD" |
+         cryptsetup open --type luks --key-file - "$SOURCE" "$CRYPT_MAPPER" 2>&1) && return 0
+      STATUS=$?
+      # The Session Manager shipped in MiniOS 6.0.0 includes a trailing newline.
+      # Try those bytes only when cryptsetup reports a bad passphrase.
+      if [ "$STATUS" -eq 2 ]; then
+         printf '%s\n' "$LUKS_PASSWORD" |
+            cryptsetup open --type luks --key-file - "$SOURCE" "$CRYPT_MAPPER"
+      else
+         [ -z "$ERROR" ] || printf '%s\n' "$ERROR" >&2
+         return "$STATUS"
+      fi
+   )
+
    # Returns 2 only when all passphrase attempts were rejected. Callers release
    # their backend resources before turning that result into a fatal boot stop.
    luks_open_existing() {
-      local SOURCE="$1" ATTEMPT=1
+      local SOURCE="$1" ATTEMPT=1 STATUS
       CRYPT_MAPPER="minios-perch-$PERCHDIR"
       luks_secret_begin || return 1
       while [ "$ATTEMPT" -le 3 ]; do
@@ -3903,14 +3923,21 @@ persistent_changes() {
          }
          LUKS_PASSWORD="$LUKS_SECRET"
          unset LUKS_SECRET
-         if printf '%s' "$LUKS_PASSWORD" | cryptsetup open --type luks --key-file - "$SOURCE" "$CRYPT_MAPPER"; then
+         if luks_open_with_password "$SOURCE"; then
             luks_secret_end
             luks_mapper_ready "$CRYPT_MAPPER" && return 0
             CRYPT_MAPPER=none
             unset LUKS_PASSWORD
             return 1
+         else
+            STATUS=$?
          fi
          unset LUKS_PASSWORD
+         if [ "$STATUS" -ne 2 ]; then
+            luks_secret_end
+            CRYPT_MAPPER=none
+            return "$STATUS"
+         fi
          ATTEMPT=$((ATTEMPT + 1))
       done
       luks_secret_end
@@ -3921,9 +3948,7 @@ persistent_changes() {
    luks_reopen() {
       local SOURCE="$1"
       CRYPT_MAPPER="minios-perch-$PERCHDIR"
-      [ -n "$LUKS_PASSWORD" ] || return 1
-      printf '%s' "$LUKS_PASSWORD" | cryptsetup open --type luks --key-file - \
-         "$SOURCE" "$CRYPT_MAPPER" || {
+      luks_open_with_password "$SOURCE" || {
          CRYPT_MAPPER=none
          return 1
       }
@@ -4857,6 +4882,10 @@ copy_to_ram() {
       mkdir -p "$RAM"
       echo "* Copying filtered MiniOS data to RAM..." >&2 >/dev/tty1
       copy_filtered_bundles || return 1
+      # The installer also needs the boot manifest and the files it verifies.
+      if [ -f "$DATA/boot/efi-manifest.json" ]; then
+         cp -a "$DATA/boot" "$RAM/" || return 1
+      fi
       mkdir -p "$RAM/changes"
       ;;
    full)

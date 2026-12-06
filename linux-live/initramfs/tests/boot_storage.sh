@@ -25,6 +25,26 @@ printf 'boot_level=ok\ndurable=1\n' >"$MINIOS_BOOT_STATE"
 printf 'Filename Type Size Used Priority\n/dev/zram0 partition 1024 0 100\n' >"$MINIOS_PROC_SWAPS"
 printf 'MemAvailable: 3145728 kB\n' >"$MINIOS_PROC_MEMINFO"
 . "$ROOT/livekit-mos/bin/minios-boot"
+
+if [ -x /lib/systemd/systemd ]; then
+    (
+        readlink() { printf '%s\n' /usr/lib/systemd/systemd; }
+        systemctl() { printf '%s\n' "$*" >"$WORK/default-target"; }
+        set_sysv_default_target() { return 1; }
+        DEFAULT_TARGET=graphical
+        set_default_target
+        grep -Fxq -- '--root=/ set-default graphical.target' "$WORK/default-target"
+    )
+fi
+(
+    readlink() { printf '%s\n' "$2"; }
+    systemctl() { return 1; }
+    set_sysv_default_target() { printf '%s\n' "$DEFAULT_TARGET" >"$WORK/sysv-target"; }
+    DEFAULT_TARGET=graphical
+    set_default_target
+    grep -Fxq graphical.target "$WORK/sysv-target"
+)
+
 mount() {
     printf '%s\n' "$*" >>"$WORK/mounts"
     if [ "${FAIL_LOG_BIND:-}" = true ] &&

@@ -201,12 +201,15 @@ set_default_target() {
 
     normalize_default_target
 
-    if ! command -v systemctl >/dev/null 2>&1 || [ ! -d /run/systemd/system ]; then
+    # This runs in the new root before PID 1 has started there, so /run
+    # cannot tell us which init will take over.
+    if [ ! -x /lib/systemd/systemd ] ||
+        [ "$(readlink -f /sbin/init)" != "$(readlink -f /lib/systemd/systemd)" ]; then
         set_sysv_default_target
         return 0
     fi
 
-    if ! systemctl set-default "$DEFAULT_TARGET" >/dev/null 2>&1; then
+    if ! systemctl --root=/ set-default "$DEFAULT_TARGET" >/dev/null 2>&1; then
         echo_yellow_star
         echo -e "Failed to set default target: \e[33m$DEFAULT_TARGET\e[0m, continuing boot"
     fi

@@ -1112,17 +1112,47 @@ EOF
         'session_encryption[1]=luks' >"$TEST_CHANDIR/session.conf"
     make_mock stty
     make_mock losetup 'case "$1" in --find) printf "%s\n" /dev/loop8 ;; esac'
-    make_mock cryptsetup 'case "$1" in open) exit 1 ;; esac'
+    make_mock cryptsetup 'case "$1" in open) exit "${OPEN_FAILURE:-2}" ;; esac'
     fatal() { printf 'fatal:%s\n' "$*" >>"$MINIOS_TEST_LOG"; }
 
     persistent_changes "$TEST_DATA" "$TEST_CHANGES" || true
 
-    [ "$(grep -Fc 'cryptsetup open --type luks --key-file - /dev/loop8 minios-perch-1' "$LOG")" -eq 3 ]
+    [ "$(grep -Fc 'cryptsetup open --type luks --key-file - /dev/loop8 minios-perch-1' "$LOG")" -eq 6 ]
     assert_log 'losetup --detach /dev/loop8'
     assert_log 'fatal:Incorrect password for encrypted persistence session #1'
     ! grep -Fq 'mount -o loop,noatime,errors=remount-ro' "$LOG"
     ! grep -Fq '@mount.dynfilefs' "$LOG"
     ! grep -Fq wrong- "$LOG"
+
+    : >"$LOG"
+    OPEN_FAILURE=4 persistent_changes "$TEST_DATA" "$TEST_CHANGES" || true
+    [ "$(grep -Fc 'cryptsetup open --type luks' "$LOG")" -eq 1 ]
+    assert_log 'losetup --detach /dev/loop8'
+    if grep -Fq 'Incorrect password' "$LOG"; then return 1; fi
+}
+
+@test "DynBlk LUKS resumes and reopens a session with a newline in the key file" {
+    setup_dispatch dynblk ext4 128 luks
+    marker="$WORK/crypt-marker"
+    printf '%s\n' luks-layer-v1 >"$marker"
+    MINIOS_CRYPT_MARKERS="$marker"
+    MINIOS_PERSISTENCE_TTY="$WORK/tty"
+    MINIOS_PERSISTENCE_TTY_OUTPUT=/dev/null
+    printf '%s\n' manager-test-password >"$MINIOS_PERSISTENCE_TTY"
+    mkdir -p "$TEST_CHANDIR/1"
+    : >"$TEST_CHANDIR/1/volume000.db"
+    printf '%s\n' 'default=1' 'session_mode[1]=dynblk' \
+        'session_encryption[1]=luks' >"$TEST_CHANDIR/session.conf"
+    make_mock stty
+    make_mock cryptsetup 'case "$1" in open) IFS= read -r password && [ "$password" = manager-test-password ] || exit 2 ;; esac'
+    luks_mapper_ready() { return 0; }
+
+    { set -x; persistent_changes "$TEST_DATA" "$TEST_CHANGES" || true; set +x; } 2>"$WORK/trace"
+
+    [ "$(grep -Fc 'cryptsetup open --type luks --key-file - /dev/dynblk7 minios-perch-1' "$LOG")" -eq 4 ]
+    [ "$MINIOS_PENDING_PERSISTENCE_MODE" = dynblk ]
+    grep -Fq luks_reopen "$WORK/trace"
+    if grep -Fq manager-test-password "$LOG" "$WORK/trace"; then return 1; fi
 }
 
 @test "DynFileFS LUKS stacks FUSE loop mapper and ext4 ownership" {
@@ -1946,6 +1976,30 @@ EOF
 
     [ "$result" = "$WORK/memory/toram" ]
     ! grep -Fqx cleanup "$LOG"
+}
+
+@test "toram full and trim retain the internal EFI source without copying the ESP" {
+    . "$LIB"
+    data="$WORK/media/minios"
+    changes="$WORK/memory/changes"
+    mkdir -p "$data/boot/EFI/boot" "$changes"
+    printf '%s\n' config >"$data/config.conf"
+    printf '%s\n' module >"$data/01-core.sb"
+    printf '%s\n' contract >"$data/boot/efi-manifest.json"
+    printf '%s\n' signed >"$data/boot/EFI/boot/bootx64.efi"
+    mounted_dir() { printf '%s\n' "$WORK/media"; }
+    mounted_device() { :; }
+    umount() { mv "$WORK/media/EFI" "$WORK/detached-efi"; }
+    ventoy_release_mappings() { :; }
+    for mode in full trim; do
+        mkdir -p "$WORK/media/EFI/other-os"
+        printf 'boot=live toram=%s\n' "$mode" >"$MINIOS_CMDLINE_FILE"
+        result=$(copy_to_ram "$data" "$changes")
+        [ "$result" = "$data" ]
+        grep -Fxq contract "$data/boot/efi-manifest.json"
+        grep -Fxq signed "$data/boot/EFI/boot/bootx64.efi"
+        [ ! -e "$WORK/media/EFI" ]
+    done
 }
 
 @test "toram keeps Ventoy mappings when persistence is requested" {

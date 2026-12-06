@@ -11,6 +11,15 @@
 PATH=/sbin:/usr/sbin:/bin:/usr/bin
 PIDFILE=/run/minios-xorg.pid
 
+# systemd starts xorg.service directly. The generated SysV unit must not
+# launch a second session or stop the native unit's X server.
+if [ -d /run/systemd/system ]; then
+    case "$1" in
+    start | stop | restart | force-reload) exit 0 ;;
+    status) exec systemctl is-active xorg.service ;;
+    esac
+fi
+
 should_start() {
     [ -x /usr/bin/start-xorg.sh ] || return 1
 
