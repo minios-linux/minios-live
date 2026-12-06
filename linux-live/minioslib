@@ -353,14 +353,17 @@ common_variables() {
             DISTRIBUTION_URL="http://deb.freexian.com/extended-lts"
         fi
         ;;
-    bullseye | bookworm | trixie | sid)
+    bullseye | bookworm | trixie | forky | testing | sid)
         if [ "${BUILD_FROM_SNAPSHOT}" = "true" ]; then
             DISTRIBUTION_URL="https://snapshot.debian.org/archive/debian/${SNAPSHOT_DATE}"
         else
             DISTRIBUTION_URL="http://deb.debian.org/debian"
         fi
         ;;
-    beowulf | chimaera | daedalus | excalibur)
+    beowulf)
+        DISTRIBUTION_URL="https://archive.devuan.org/merged"
+        ;;
+    chimaera | daedalus | excalibur)
         #DISTRIBUTION_URL="http://ftp.fau.de/devuan/merged"
         DISTRIBUTION_URL="http://deb.devuan.org/merged"
         ;;
@@ -1739,15 +1742,26 @@ create_apt_list() {
     esac
 
     if [ "${BUILD_FROM_SNAPSHOT}" = "true" ]; then
-        if [ "${DISTRIBUTION}" = "sid" ] || [ "${DISTRIBUTION}" = "bookworm" ]; then
-            echo "deb     https://snapshot.debian.org/archive/debian/${SNAPSHOT_DATE}/ ${DISTRIBUTION} main contrib non-free" >"${BUILD_SCRIPTS_DIR}/aptsources/${DISTRIBUTION}-snapshot.list"
-            echo "#deb-src https://snapshot.debian.org/archive/debian/${SNAPSHOT_DATE}/ ${DISTRIBUTION} main contrib non-free" >>"${BUILD_SCRIPTS_DIR}/aptsources/${DISTRIBUTION}-snapshot.list"
+        if [ "${APTSOURCE_TEMPLATE}" = debian ]; then
+            local security_suite="${DISTRIBUTION}-security" components="main contrib non-free"
+            case "${DISTRIBUTION}" in
+            buster) security_suite="buster/updates" ;;
+            bookworm | trixie | forky | testing | sid)
+                components+=" non-free-firmware"
+                ;;
+            esac
+            local omit_security=""
+            case "${DISTRIBUTION}" in
+            sid | bookworm) omit_security='/archive\/debian-security\//d' ;;
+            esac
+            sed -e "$omit_security" -e "s,distro,${DISTRIBUTION},g;s,datetime,${SNAPSHOT_DATE},g;s,security-suite,${security_suite},g;s,components,${components},g" \
+                "${BUILD_SCRIPTS_DIR}/aptsources/debian-snapshot.list" >"${BUILD_SCRIPTS_DIR}/aptsources/${DISTRIBUTION}-snapshot.list"
         else
             cp -f "${BUILD_SCRIPTS_DIR}/aptsources/${APTSOURCE_TEMPLATE}-snapshot.list" "${BUILD_SCRIPTS_DIR}/aptsources/${DISTRIBUTION}-snapshot.list"
             sed -i "s,distro,${DISTRIBUTION},g;s,datetime,${SNAPSHOT_DATE},g" "${BUILD_SCRIPTS_DIR}/aptsources/${DISTRIBUTION}-snapshot.list"
         fi
     else
-        if [ "${DISTRIBUTION}" = "beowulf" ] || [ "${DISTRIBUTION}" = "chimaera" ] || [ "${DISTRIBUTION}" = "daedalus" ] || [ "${DISTRIBUTION}" = "excalibur" ] || [ ! -f "${BUILD_SCRIPTS_DIR}/aptsources/${DISTRIBUTION}.list" ]; then
+        if [ "${DISTRIBUTION}" = "forky" ] || [ "${DISTRIBUTION}" = "chimaera" ] || [ "${DISTRIBUTION}" = "daedalus" ] || [ "${DISTRIBUTION}" = "excalibur" ] || [ ! -f "${BUILD_SCRIPTS_DIR}/aptsources/${DISTRIBUTION}.list" ]; then
             cp -f "${BUILD_SCRIPTS_DIR}/aptsources/${APTSOURCE_TEMPLATE}.list" "${BUILD_SCRIPTS_DIR}/aptsources/${DISTRIBUTION}.list"
             sed -i "s,distro,${DISTRIBUTION},g" "${BUILD_SCRIPTS_DIR}/aptsources/${DISTRIBUTION}.list"
             sed -i "s,http://archive.ubuntu.com/ubuntu,${DISTRIBUTION_URL},g" "${BUILD_SCRIPTS_DIR}/aptsources/${DISTRIBUTION}.list"
@@ -1996,8 +2010,8 @@ build_chroot() {
 
         if grep -q 'deb\.freexian\.com/extended-lts' "${INSTALL_DIR}/etc/apt/sources.list"; then
             if ! cache_restore "etc/apt/trusted.gpg.d/freexian-archive-extended-lts.gpg"; then
-                curl --fail --location --silent --show-error --connect-timeout 10 --max-time 60 -k \
-                    http://deb.freexian.com/extended-lts/archive-key.gpg \
+                curl --fail --location --silent --show-error --connect-timeout 10 --max-time 60 \
+                    https://deb.freexian.com/extended-lts/archive-key.gpg \
                     >"${INSTALL_DIR}/etc/apt/trusted.gpg.d/freexian-archive-extended-lts.gpg"
                 cache_cp "etc/apt/trusted.gpg.d/freexian-archive-extended-lts.gpg"
             fi
