@@ -151,6 +151,21 @@ teardown() {
     [ "$output" = /dev/sda3/minios/changes ]
 }
 
+@test "whole-disk hybrid ISO resumes persistence only from its own partition" {
+    export MINIOS_VENTOY_DIR="$WORK/no-ventoy"
+    blkid() { [ "$2" != LABEL=persistence ] || printf '/dev/sdb3\n/dev/sda3\n'; }
+    lsblk() {
+        case "$3" in
+        /dev/sda) printf '\n' ;;
+        /dev/sda3) printf 'sda\n' ;;
+        /dev/sdb3) printf 'sdb\n' ;;
+        esac
+    }
+    run manage_perch_partition /dev/sda resume ro
+    [ "$status" -eq 0 ]
+    [ "$output" = /dev/sda3/minios/changes ]
+}
+
 @test "module discovery never formats a resizeme partition" {
     export MINIOS_VENTOY_DIR="$WORK/no-ventoy"
     blkid() {

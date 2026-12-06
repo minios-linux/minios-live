@@ -1978,6 +1978,30 @@ EOF
     ! grep -Fqx cleanup "$LOG"
 }
 
+@test "toram releases only the outer data mount of a regular-file-backed ISO" {
+    . "$LIB"
+    MINIOS_SYS_CLASS_BLOCK="$WORK/sys"
+    mkdir -p "$MINIOS_SYS_CLASS_BLOCK/loop0/loop"
+    printf 'boot=live toram=full\n' >"$MINIOS_CMDLINE_FILE"
+    mounted_device() { echo /dev/loop0; }
+    mounted_dir() { dirname "$1"; }
+    umount() { echo "$1" >>"$WORK/unmounts"; }
+    ventoy_release_mappings() { :; }
+    for mode in nested whole; do
+        root="$WORK/$mode"
+        mkdir -p "$root/iso/minios" "$root/changes" "$root/data"
+        touch "$root/iso/minios/config.conf" "$root/data/live.iso"
+        backing=/dev/sda
+        [ "$mode" != nested ] || backing="$root/data/live.iso"
+        echo "$backing" >"$MINIOS_SYS_CLASS_BLOCK/loop0/loop/backing_file"
+        : >"$WORK/unmounts"
+        copy_to_ram "$root/iso/minios" "$root/changes"
+        echo "$root/iso" >"$WORK/expected"
+        [ "$mode" != nested ] || echo "$root/data" >>"$WORK/expected"
+        cmp "$WORK/expected" "$WORK/unmounts"
+    done
+}
+
 @test "toram full and trim retain the internal EFI source without copying the ESP" {
     . "$LIB"
     data="$WORK/media/minios"

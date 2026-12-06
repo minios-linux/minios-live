@@ -38,6 +38,7 @@ resolve_shutdown_persistence() {
     local BOOT_STATE CANDIDATE STATE STATE_CONF STATE_SESSION LEVEL
     SHUTDOWN_SESSION=""
     SHUTDOWN_CONF=""
+    SHUTDOWN_BOOT_STATE=""
     SHUTDOWN_MODE=""
     SHUTDOWN_DYNBLK_DEVICE=""
     SHUTDOWN_ENCRYPTION="none"
@@ -52,6 +53,7 @@ resolve_shutdown_persistence() {
         [ -f "$BOOT_STATE" ] && break
     done
     if [ -f "$BOOT_STATE" ]; then
+        SHUTDOWN_BOOT_STATE="$BOOT_STATE"
         LEVEL=$(sed -n 's/^boot_level=//p' "$BOOT_STATE" | tail -n 1)
         [ "$LEVEL" = ok ] || return 1
         SHUTDOWN_SESSION=$(sed -n 's/^session=//p' "$BOOT_STATE" | tail -n 1)
@@ -241,13 +243,71 @@ close_owned_crypt() {
     return "$STATUS"
 }
 
-mark_persistence_session_clean() {
+# systemd-shutdown can remount the persistence superblock read-only before
+# entering dracut. Only reopen the known ext4 store from this boot, after its
+# union and native session branch have gone away.
+reopen_native_metadata() {
+    local STORE=/memory/perch/minios/changes IDENTITY
+    local AUTH="$SHUTDOWN_BOOT_STATE"
+    [ "$SHUTDOWN_MODE" = native ] && [ -f "$AUTH" ] || return 1
+    grep -Fxq "boot_id=$(cat /proc/sys/kernel/random/boot_id)" "$AUTH" &&
+        grep -Fxq durable=1 "$AUTH" && grep -Fxq writable=1 "$AUTH" || return 1
+    IDENTITY="$(sed -n 's/^sessions_device=//p' "$AUTH"):$(sed -n 's/^sessions_inode=//p' "$AUTH")"
+    [ "$(stat -Lc '%d:%i' "$STORE")" = "$IDENTITY" ] || return 1
+    [ "$(readlink -f "$STORE/session.conf")" = "$STORE/session.conf" ] || return 1
+    awk -F= -v id="$SHUTDOWN_SESSION" '
+        $1=="running" {r++; if ($2!=id) bad=1}
+        $1=="session_mode[" id "]" {m++; if ($2!="native") bad=1}
+        $1=="session_state[" id "]" {s++; if ($2!="dirty") bad=1}
+        END {exit (bad || r!=1 || m!=1 || s!=1)}
+    ' "$STORE/session.conf" || return 1
+    DEV=$(awk -v root="$ROOT" '$2 == root && $3 == "ext4" {print $1}' /proc/mounts)
+    [ -b "$DEV" ] || return 1
+    # Refuse to clear dirty state if a relocated union or session mount remains.
+    awk -v branch="/minios/changes/$SHUTDOWN_SESSION" '
+        $4 == branch || index($4, branch "/") == 1 || / - (aufs|overlay|overlayfs) / {busy=1}
+        END {exit busy}
+    ' /proc/self/mountinfo || return 1
+    CONF="$STORE/session.conf"
+    set -- $(awk -v root="$ROOT" '$4 == "/" && $5 == root {print $6, $NF}' /proc/self/mountinfo)
+    [ "$#" = 2 ] || return 1
+    OPTIONS=$1
+    SUPER_OPTIONS=$2
+    case "${OPTIONS%%,*}:${SUPER_OPTIONS%%,*}" in
+        rw:rw) return 0 ;;
+        ro:rw) REMOUNT=bind ;;
+        rw:ro|ro:ro) REMOUNT=filesystem ;;
+        *) return 1 ;;
+    esac
+    [ "$(cat "/sys/class/block/${DEV##*/}/ro")" = 0 ] &&
+        [ "$(cat "/sys/fs/ext4/${DEV##*/}/errors_count")" = 0 ] || return 1
+    trap 'restore_metadata_mount || { echo "MiniOS: failed to restore persistence mount flags." >/dev/console; exit 1; }' EXIT
+    if [ "$REMOUNT" = bind ]; then
+        mount -o "remount,bind,$OPTIONS,rw" "$DEV" "$ROOT"
+    else
+        mount -t ext4 -o "remount,$OPTIONS,$SUPER_OPTIONS,rw" "$DEV" "$ROOT"
+    fi
+}
+
+restore_metadata_mount() {
+    if [ "$REMOUNT" = filesystem ]; then
+        mount -t ext4 -o "remount,$OPTIONS,$SUPER_OPTIONS" "$DEV" "$ROOT" || return 1
+        [ "${OPTIONS%%,*}" != rw ] || mount -o "remount,bind,$OPTIONS" "$DEV" "$ROOT"
+    else
+        mount -o "remount,bind,$OPTIONS" "$DEV" "$ROOT"
+    fi
+}
+
+mark_persistence_session_clean() (
     local STATE CONF SESSION TMP JSON JSON_TMP
+    # Subshell-only state, also needed by the EXIT handler.
+    ROOT=/memory/perch
 
     if resolve_shutdown_persistence; then
         CONF="$SHUTDOWN_CONF"
         SESSION="$SHUTDOWN_SESSION"
     else
+        [ -z "${SHUTDOWN_BOOT_STATE:-}" ] || return 0
         for STATE in /minios-session-state /run/initramfs/minios-session-state; do
             [ -f "$STATE" ] && break
         done
@@ -261,7 +321,13 @@ mark_persistence_session_clean() {
     [ -n "$CONF" ] && [ -n "$SESSION" ] && [ -f "$CONF" ] || return 1
     grep -qE '/(run/initramfs/)?memory/changes ' /proc/mounts 2>/dev/null && return 1
 
-    TMP="${CONF}.tmp.$$"
+    if [ "$SHUTDOWN_MODE" = native ] && [ -n "$SHUTDOWN_BOOT_STATE" ] &&
+        grep -q ' /memory/data iso9660 ' /proc/mounts &&
+        grep -q ' /memory/perch ext4 ' /proc/mounts; then
+        reopen_native_metadata || return 1
+    fi
+    TMP=$(mktemp "${CONF}.tmp.XXXXXX") || return 1
+    chmod "$(stat -c %a "$CONF")" "$TMP" || { rm -f "$TMP"; return 1; }
     awk -v id="$SESSION" '
         /^running=/ { next }
         index($0, "session_state[" id "]=") == 1 { next }
@@ -270,8 +336,10 @@ mark_persistence_session_clean() {
     echo "session_state[$SESSION]=clean" >>"$TMP" || return 1
 
     JSON="$(dirname "$CONF")/session.json"
-    JSON_TMP="${JSON}.tmp.$$"
+    JSON_TMP=""
     if command -v jq >/dev/null 2>&1 && [ -f "$JSON" ]; then
+        JSON_TMP=$(mktemp "${JSON}.tmp.XXXXXX") || { rm -f "$TMP"; return 1; }
+        chmod "$(stat -c %a "$JSON")" "$JSON_TMP" || { rm -f "$TMP" "$JSON_TMP"; return 1; }
         jq --arg id "$SESSION" \
             'del(.running) | .sessions[$id].state = "clean"' \
             "$JSON" >"$JSON_TMP" || { rm -f "$TMP" "$JSON_TMP"; return 1; }
@@ -285,7 +353,7 @@ mark_persistence_session_clean() {
     fi
     [ -z "$STATE" ] || rm -f "$STATE"
     sync
-}
+)
 
 # $1=dir
 umount_all() {
@@ -357,7 +425,7 @@ fi
 drain_remaining_dynblk || DYNBLK_DRAIN_FAILED=1
 if [ "$SQUASHFS_SAVE_FAILED" -eq 0 ] && [ "$ENCRYPTION_DETACH_FAILED" -eq 0 ] && [ "$DYNBLK_DETACH_FAILED" -eq 0 ] && \
         [ "$DYNBLK_DRAIN_FAILED" -eq 0 ] && [ "$SQUASHFS_METADATA_FINALIZED" -eq 0 ]; then
-    mark_persistence_session_clean || true
+    mark_persistence_session_clean || echo "MiniOS: could not finalize persistence session metadata." >/dev/console
 fi
 umount_all /oldroot/run/initramfs/memory
 umount_all /oldsys/run/initramfs/memory

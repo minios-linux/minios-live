@@ -1058,7 +1058,7 @@ ask_disk() {
 #
 find_data_try() {
    debug_log "find_data_try" "$*"
-   local DRIVE FS FROM OPTIONS MOUNT PREFERRED
+   local DRIVE FS FROM OPTIONS MOUNT PREFERRED ISOLOOP
 
    # Without from=, try the bootuuid device before scanning other disks.
    PREFERRED=""
@@ -1098,7 +1098,18 @@ find_data_try() {
       OPTIONS="$(fs_options "$FS" ro)"
       MOUNT="$(mount_command "$FS")"
 
-      $MOUNT "$DRIVE" "$1" $OPTIONS 2>/dev/null || continue
+      # Mounting ISO9660 directly on the whole disk claims its partitions too.
+      # A read-only loop leaves the sibling persistence partition mountable.
+      ISOLOOP=""
+      if [ "$FS" = iso9660 ] && [ "$(lsblk -dno type "$DRIVE" 2>/dev/null)" = disk ]; then
+         ISOLOOP=$(losetup -f) && losetup -r "$ISOLOOP" "$DRIVE" || continue
+      fi
+      if ! $MOUNT "${ISOLOOP:-$DRIVE}" "$1" $OPTIONS 2>/dev/null; then
+         [ -z "$ISOLOOP" ] || losetup -d "$ISOLOOP"
+         continue
+      fi
+      # Detach on the final unmount, including unsuccessful discovery probes.
+      [ -z "$ISOLOOP" ] || losetup -d "$ISOLOOP"
 
       # if the FROM parameter is actual file, mount it again as loop (eg. iso)
       if [ -f "$1/$FROM" ]; then
@@ -1113,7 +1124,7 @@ find_data_try() {
       # search for bundles in the mounted directory
       if [ "$(find "$1/$FROM" -maxdepth 1 -name "*.$BEXT" 2>/dev/null)" != "" ]; then
          # we found at least one bundle/module here
-         data_mount_make_writable "$DRIVE" "$1" "$FS" || true
+         [ "$FS" = iso9660 ] || data_mount_make_writable "$DRIVE" "$1" "$FS" || true
          echo "$FROM" >/var/log/from.log
          echo "$1/$FROM" | tr -s "/" | sed -r "s:/[^/]+/[.][.]/:/:g"
          return
@@ -2194,21 +2205,22 @@ manage_perch_partition() {
    ventoy_perch_requested && return 0
    VENTOYDIR="${MINIOS_VENTOY_DIR:-/ventoy}"
    VENTOYDRIVE=$(awk '/linear/ {print $4; exit}' "$VENTOYDIR/ventoy_dm_table" 2>/dev/null)
-   if [ "$VENTOYDRIVE" ]; then
-      DEVICE=$(lsblk -no pkname "$VENTOYDRIVE" 2>/dev/null | head -n 1)
-      if [ -n "$DEVICE" ]; then
-         DEVICE="/dev/$DEVICE"
-      else
-         DEVICE="$VENTOYDRIVE"
-      fi
-   else
-      DEVICE="/dev/$(lsblk -no pkname "$DRIVE" 2>/dev/null | head -n 1)"
-   fi
+   # A dd-written hybrid ISO may be mounted from the whole disk or partition 1.
+   DEVICE="${VENTOYDRIVE:-$DRIVE}"
+   local PARENT
+   case "$DEVICE" in
+   /dev/loop*)
+      PARENT=$(cat "$MINIOS_SYS_CLASS_BLOCK/${DEVICE##*/}/loop/backing_file" 2>/dev/null)
+      [ ! -b "$PARENT" ] || DEVICE="$PARENT"
+      ;;
+   esac
+   PARENT=$(lsblk -dno pkname "$DEVICE" 2>/dev/null)
+   [ -z "$PARENT" ] || DEVICE="/dev/$PARENT"
 
    for LABEL in persistence resizeme; do
       for PART in $(blkid -t LABEL="$LABEL" -o device -c /dev/null 2>/dev/null); do
-         PERCHDEVICE="/dev/$(lsblk -no pkname "$PART" 2>/dev/null | head -n 1)"
-         if [ "$PERCHDEVICE" != "$DEVICE" ]; then
+         PERCHDEVICE=$(lsblk -dno pkname "$PART" 2>/dev/null)
+         if [ -z "$PERCHDEVICE" ] || [ "/dev/$PERCHDEVICE" != "$DEVICE" ]; then
             continue
          fi
          # Handle existing partitions
@@ -4843,7 +4855,7 @@ copy_data() {
 #
 copy_to_ram() {
    debug_log "copy_to_ram" "$*"
-   local MDIR MDEV RAM DATA CHANGES LOAD NOLOAD FILE DIR TORAM_PATH DETACHED PERCHDATA
+   local MDIR MDEV BACKING OUTER RAM DATA CHANGES LOAD NOLOAD FILE DIR TORAM_PATH DETACHED PERCHDATA
    DATA="$1"
    CHANGES="$2"
 
@@ -4914,7 +4926,16 @@ copy_to_ram() {
    # Get mounted directory and device for $DATA
    MDIR="$(mounted_dir "$DATA")"
    MDEV="$(mounted_device "$DATA")"
-   MDEV="$(losetup "$MDEV" 2>/dev/null | cut -d " " -f 3)"
+   OUTER=""
+   case "$MDEV" in
+   /dev/loop*)
+      BACKING=$(cat "$MINIOS_SYS_CLASS_BLOCK/${MDEV##*/}/loop/backing_file" 2>/dev/null)
+      if [ -f "$BACKING" ] && [ "$MDIR" = "$(dirname "$CHANGES")/iso" ]; then
+         OUTER="$(mounted_dir "$BACKING")"
+         [ "$OUTER" = "$(dirname "$CHANGES")/data" ] || OUTER=""
+      fi
+      ;;
+   esac
 
    # Attempt to unmount and move RAM directory
    TORAM_PATH="$RAM"
@@ -4925,9 +4946,8 @@ copy_to_ram() {
    fi
 
    # If an ISO was mounted, try to unmount its filesystem
-   if [ "$MDEV" ]; then
-      MDEV="$(mounted_device "$MDEV")"
-      umount "$MDEV" 2>/dev/null
+   if [ "$DETACHED" = true ] && [ -n "$OUTER" ]; then
+      umount "$OUTER" 2>/dev/null
    fi
 
    # Ventoy keeps its ISO and raw-partition device-mapper mappings after the

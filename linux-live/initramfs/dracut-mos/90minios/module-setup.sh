@@ -41,6 +41,7 @@ install() {
 
     # Install minios-init
     inst_script "$moddir/minios-init" "/minios-init"
+    inst_multiple stat || return 1
 
     # Install essential static binaries for initramfs
     inst_simple "$STATIC_BIN/busybox" "/bin/busybox"

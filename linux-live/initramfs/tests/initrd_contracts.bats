@@ -265,6 +265,24 @@ setup_data_discovery() {
     contains "$DISCOVERY_LOG" "umount $WORK/mount"
 }
 
+@test "whole-disk ISO stays on its read-only loop and leaves physical partitions available" {
+    setup_data_discovery
+    device_bestfs() { echo iso9660; }
+    lsblk() { echo disk; }
+    losetup() {
+        printf 'losetup %s\n' "$*" >>"$DISCOVERY_LOG"
+        [ "$1" != -f ] || echo /dev/loop123
+    }
+    mkdir -p "$WORK/devices/loop123/minios"
+    touch "$WORK/devices/loop123/minios/00-core.sb"
+    run find_data_try "$WORK/mount" ""
+    [ "$output" = "$WORK/mount/minios" ]
+    grep -Fxq 'losetup -r /dev/loop123 /dev/minios-test-a' "$DISCOVERY_LOG"
+    grep -Fq "mount /dev/loop123 $WORK/mount" "$DISCOVERY_LOG"
+    grep -Fxq 'losetup -d /dev/loop123' "$DISCOVERY_LOG"
+    ! grep -Eq '^mount (-o remount|/dev/minios-test-a)' "$DISCOVERY_LOG"
+}
+
 @test "bootuuid selects the kernel's filesystem ahead of another valid tree" {
     setup_data_discovery
     mkdir -p "$WORK/devices/minios-test-a/minios" "$WORK/devices/minios-test-b/minios"
@@ -656,7 +674,9 @@ exercise_module_payload() (
     inst_simple() { :; }
     inst_dir() { :; }
     MODULE_FAIL=$1
-    inst_multiple() { return "$MODULE_FAIL"; }
+    inst_multiple() {
+        [ "$1" != cryptsetup ] || return "$MODULE_FAIL"
+    }
     MINIOS_CRYPT=true
     if [ "$MODULE_FAIL" -eq 0 ] || [ -n "${MINIOS_CRYPT_PAYLOAD_DIR:-}" ]; then
         install >/dev/null 2>&1 || true
