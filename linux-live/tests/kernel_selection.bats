@@ -711,9 +711,9 @@ EOF
 
     [ "${DEBIAN_X64_SUITE}" = trixie ]
     [ "${DEBIAN_X64_GRUB_VERSION}" = 2.12 ]
-    [[ "${DEBIAN_X64_GRUB_URL}" == *grub-efi-amd64-signed_1+2.12*deb13u2_amd64.deb ]]
-    [ "${DEBIAN_X64_GRUB_MODULES_VERSION}" = 2.12-9+deb13u2 ]
-    [[ "${DEBIAN_X64_GRUB_MODULES_URL}" == *grub-efi-amd64-bin_2.12-9+deb13u2_amd64.deb ]]
+    [[ "${DEBIAN_X64_GRUB_URL}" == *grub-efi-amd64-signed_1+2.12*deb13u4_amd64.deb ]]
+    [ "${DEBIAN_X64_GRUB_MODULES_VERSION}" = 2.12-9+deb13u4 ]
+    [[ "${DEBIAN_X64_GRUB_MODULES_URL}" == *grub-efi-amd64-bin_2.12-9+deb13u4_amd64.deb ]]
     [ "${DEBIAN_IA32_SUITE}" = bookworm ]
     [ "${DEBIAN_IA32_GRUB_VERSION}" = 2.06 ]
     [[ "${DEBIAN_IA32_GRUB_URL}" == *grub-efi-ia32-signed_1+2.06*deb12u2_i386.deb ]]

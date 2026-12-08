@@ -179,6 +179,17 @@ else
         error "Matching headers are unavailable for ${KERNEL_RELEASE}"
         exit 1
     }
+    # Distribution kernels backport wireless and USB API changes.
+    # Let DKMS apply the matching vendor-source patch during its normal build.
+    if [[ "$KERNEL_SOURCE_SUITE:$KERNEL_SERIES" = bookworm:6.1 || "$KERNEL_SOURCE_SUITE:$KERNEL_SERIES" = noble:6.8 ]]; then
+        for patch in "/patches/$KERNEL_SOURCE_SUITE"/realtek-*.patch; do
+            driver=${patch##*/}
+            driver=${driver%.patch}
+            install -Dm644 "$patch" "/usr/src/$driver/patches/minios-$KERNEL_SOURCE_SUITE.patch"
+            install -d /etc/dkms
+            printf 'PATCH[0]="minios-%s.patch"\n' "$KERNEL_SOURCE_SUITE" >"/etc/dkms/$driver-$KERNEL_RELEASE.conf"
+        done
+    fi
     /condinapt -l /packages.list -c "${TMP_CONFIG}" -m /condinapt.map
 fi
 [ -e "${MODULES_ROOT}/build/Makefile" ] || {

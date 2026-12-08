@@ -50,5 +50,5 @@ realtek-rtl8814au-dkms==5.8.5.1~git20240527.d8208c8-0kali1 -kc=rtw88_8814au +kp=
 realtek-rtl8814au-dkms -kc=rtw88_8814au +kp=distribution -d=buster -d=beowulf -d=bullseye -d=chimaera -d=bookworm -d=daedalus -d=bionic -d=focal -d=jammy
 realtek-rtl8814au-dkms -kc=rtw88_8814au +kp=minios
 
-# Linux >= 6.2 provides rtw88_8822bu, but it does not cover all hardware/device IDs supported by rtl88x2bu; keep the vendor DKMS where it is usable.
-realtek-rtl88x2bu-dkms -d=bookworm -d=daedalus -d=trixie -d=excalibur -d=sid
+# Resolute's stock 7.0 driver covers all USB IDs enabled in the 5.8.7.1 vendor build.
+realtek-rtl88x2bu-dkms -d=bookworm -d=daedalus -d=trixie -d=excalibur -d=sid -{d=resolute&ks=7.0&kc=rtw88_8822bu}

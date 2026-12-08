@@ -1,0 +1,38 @@
+--- a/Makefile
++++ b/Makefile
+@@ -2470,3 +2470,12 @@
+ 	rm -fr .tmp_versions
+ 	rm -fr MOK.der MOK.priv
+ endif
++
++ifneq ($(KERNELRELEASE),)
++ifneq ($(shell grep -E 'struct usbdrv_wrap[[:space:]]+drvwrap;' $(srctree)/include/linux/usb.h),)
++ccflags-y += -DRTW_USB_DRIVER_HAS_DRVWRAP
++endif
++ifneq ($(shell sed -n '/[(][*]set_monitor_channel[)]/,/;/p' $(srctree)/include/net/cfg80211.h | grep 'struct net_device'),)
++ccflags-y += -DRTW_MONITOR_CHANNEL_HAS_NETDEV
++endif
++endif
+--- a/os_dep/linux/usb_intf.c
++++ b/os_dep/linux/usb_intf.c
+@@ -372,7 +372,7 @@
+ 	.usbdrv.supports_autosuspend = 1,
+ #endif
+ 
+-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 19)) && (LINUX_VERSION_CODE < KERNEL_VERSION(6, 8, 0))
++#ifdef RTW_USB_DRIVER_HAS_DRVWRAP
+ 	.usbdrv.drvwrap.driver.shutdown = rtw_dev_shutdown,
+ #else
+ 	.usbdrv.driver.shutdown = rtw_dev_shutdown,
+--- a/os_dep/linux/ioctl_cfg80211.c
++++ b/os_dep/linux/ioctl_cfg80211.c
+@@ -6060,6 +6060,9 @@
+ #endif /*#if (LINUX_VERSION_CODE < KERNEL_VERSION(3, 6, 0))*/
+ 
+ static int cfg80211_rtw_set_monitor_channel(struct wiphy *wiphy
++#ifdef RTW_MONITOR_CHANNEL_HAS_NETDEV
++	, struct net_device *dev
++#endif
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 8, 0))
+ 	, struct cfg80211_chan_def *chandef
+ #else

@@ -76,7 +76,9 @@ configure_repositories() {
         bullseye | bookworm | trixie)
             add_repository "http://deb.debian.org/debian" "${KERNEL_SOURCE_SUITE}" "main" "${KEYRING}"
             add_repository "http://deb.debian.org/debian" "${KERNEL_SOURCE_SUITE}-updates" "main" "${KEYRING}"
-            add_repository "http://security.debian.org/debian-security" "${KERNEL_SOURCE_SUITE}-security" "main" "${KEYRING}"
+            local security_host=security.debian.org
+            [ "${KERNEL_SOURCE_SUITE}" != bullseye ] || security_host=archive.debian.org
+            add_repository "http://${security_host}/debian-security" "${KERNEL_SOURCE_SUITE}-security" "main" "${KEYRING}"
             ;;
         forky | testing | sid)
             add_repository "http://deb.debian.org/debian" "${KERNEL_SOURCE_SUITE}" "main" "${KEYRING}"
@@ -136,6 +138,7 @@ apt_options() {
         "-o" "APT::Architectures::=${DISTRIBUTION_ARCH}" \
         "-o" "APT::Architectures::=${KERNEL_APT_ARCH}" \
         "-o" "Acquire::Languages=none" \
+        "-o" "Acquire::Retries=3" \
         "-o" "APT::Install-Recommends=false" \
         "-o" "APT::Install-Suggests=false" \
         "-o" "APT::Sandbox::User=root" \

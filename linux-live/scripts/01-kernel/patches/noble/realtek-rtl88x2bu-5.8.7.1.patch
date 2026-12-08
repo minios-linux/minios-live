@@ -1,0 +1,24 @@
+--- a/Makefile
++++ b/Makefile
+@@ -2461,3 +2461,9 @@
+ 	rm -fr *.mod.c *.mod *.o .*.cmd *.ko *~
+ 	rm -fr .tmp_versions *.ur-safe
+ endif
++
++ifneq ($(KERNELRELEASE),)
++ifneq ($(shell sed -n '/[(][*]set_monitor_channel[)]/,/;/p' $(srctree)/include/net/cfg80211.h | grep 'struct net_device'),)
++ccflags-y += -DRTW_MONITOR_CHANNEL_HAS_NETDEV
++endif
++endif
+--- a/os_dep/linux/ioctl_cfg80211.c
++++ b/os_dep/linux/ioctl_cfg80211.c
+@@ -6295,6 +6295,9 @@
+ #endif /*#if (LINUX_VERSION_CODE < KERNEL_VERSION(3, 6, 0))*/
+ 
+ static int cfg80211_rtw_set_monitor_channel(struct wiphy *wiphy
++#ifdef RTW_MONITOR_CHANNEL_HAS_NETDEV
++	, struct net_device *dev
++#endif
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 8, 0))
+ 	, struct cfg80211_chan_def *chandef
+ #else

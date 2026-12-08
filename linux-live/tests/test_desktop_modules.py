@@ -32,6 +32,42 @@ def ini(path):
 
 
 class DesktopModuleTests(unittest.TestCase):
+    def test_xfce_postinstall_links_edition_wallpaper_after_cleanup(self):
+        cases = (
+            ("bionic", "minimum", "backgrounds/xfce/xfce-teal.jpg"),
+            ("focal", "standard", "backgrounds/xfce/xfce-stripes.png"),
+            ("chimaera", "toolbox", "backgrounds/xfce/xfce-verticals.png"),
+            ("bookworm", "ultra", "backgrounds/xfce/xfce-shapes.svg"),
+            ("trixie", "standard", "backgrounds/xfce/xfce-x.svg"),
+            ("excalibur", "toolbox", "backgrounds/xfce/xfce-x.svg"),
+            ("resolute", "minimum", "xfce4/backdrops/xubuntu-wallpaper.png"),
+        )
+        postinstall = (SCRIPTS / "04-xfce-desktop/postinstall").read_text()
+        for suite, variant, path in cases:
+            with self.subTest(suite=suite, variant=variant), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                wallpaper = root / f"usr/share/backgrounds/minios6-{variant}.jpg"
+                wallpaper.parent.mkdir(parents=True)
+                wallpaper.write_text(variant)
+                backdrop = root / "usr/share" / path
+                admindir = root / "dpkg"
+                admindir.mkdir()
+                env = dict(os.environ, DPKG_ADMINDIR=str(admindir))
+                config = root / "minios_build.conf"
+                config.write_text(f"DISTRIBUTION={suite}\nPACKAGE_VARIANT={variant}\n")
+                script = postinstall.replace("/usr/share/", f"{root}/usr/share/")
+                script = script.replace("/minios_build.conf", str(config))
+
+                for _ in range(2):
+                    result = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(backdrop.readlink(), wallpaper)
+                    self.assertEqual(backdrop.read_text(), variant)
+
+                diversion = subprocess.check_output(
+                    ["dpkg-divert", "--truename", str(backdrop)], env=env, text=True)
+                self.assertEqual(diversion.strip(), str(backdrop) + ".distrib")
+
     def build_fixture(self, directory, desktop, variant, distribution, merged_menu_alias=False):
         target = Path(directory)
         module = SCRIPTS / f"04-{desktop}-desktop"

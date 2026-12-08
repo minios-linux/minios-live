@@ -1,0 +1,33 @@
+#!/bin/bash
+
+set -euo pipefail
+
+. /minios_build.conf
+
+case "$PACKAGE_VARIANT" in
+    minimum | standard | toolbox | ultra) ;;
+    *) exit 0 ;;
+esac
+
+# Xfdesktop uses a compiled-in path when a monitor/workspace has no image set.
+case "$DISTRIBUTION" in
+    bionic | buster | beowulf) DEFAULT_BACKDROP=/usr/share/backgrounds/xfce/xfce-teal.jpg ;;
+    focal) DEFAULT_BACKDROP=/usr/share/backgrounds/xfce/xfce-stripes.png ;;
+    bullseye | chimaera | jammy) DEFAULT_BACKDROP=/usr/share/backgrounds/xfce/xfce-verticals.png ;;
+    bookworm | daedalus | noble) DEFAULT_BACKDROP=/usr/share/backgrounds/xfce/xfce-shapes.svg ;;
+    trixie | excalibur | forky | testing | sid) DEFAULT_BACKDROP=/usr/share/backgrounds/xfce/xfce-x.svg ;;
+    resolute) DEFAULT_BACKDROP=/usr/share/xfce4/backdrops/xubuntu-wallpaper.png ;;
+    *) exit 0 ;;
+esac
+
+WALLPAPER="/usr/share/backgrounds/minios6-${PACKAGE_VARIANT}.jpg"
+if [ ! -f "$WALLPAPER" ]; then
+    printf 'Missing Xfce edition wallpaper: %s\n' "$WALLPAPER" >&2
+    exit 1
+fi
+
+# Install after the distribution wallpapers have been removed. Keep package
+# reinstalls and upgrades from replacing the edition link.
+mkdir -p "$(dirname "$DEFAULT_BACKDROP")"
+dpkg-divert --local --rename --add "$DEFAULT_BACKDROP"
+ln -sfnT -- "$WALLPAPER" "$DEFAULT_BACKDROP"

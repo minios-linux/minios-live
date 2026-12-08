@@ -180,7 +180,7 @@ if [ -f /usr/share/applications/nm-connection-editor.desktop ]; then
 fi
 
 if pkg_is_installed "xfce4-whiskermenu-plugin"; then
-    if [ "$DISTRIBUTION" = "buster" ] || [ "$DISTRIBUTION" = "bionic" ]; then
+    if [ ! -f /usr/share/applications/xfce4-web-browser.desktop ] && [ -f /usr/share/applications/exo-web-browser.desktop ]; then
         echo "favorites=exo-terminal-emulator.desktop,exo-file-manager.desktop,exo-mail-reader.desktop,exo-web-browser.desktop" >/etc/skel/.config/xfce4/panel/whiskermenu-1.rc
     else
         echo "favorites=xfce4-terminal-emulator.desktop,xfce4-file-manager.desktop,xfce4-web-browser.desktop,xfce4-mail-reader.desktop" >/etc/skel/.config/xfce4/panel/whiskermenu-1.rc
@@ -701,7 +701,7 @@ if ! pkg_is_installed "xfce4-whiskermenu-plugin"; then
 fi
 
 if [ "$DISTRIBUTION_PROFILE" = "debian" ] && [[ "$DESKTOP_ENVIRONMENT" == *"xfce"* ]]; then
-    if [ "$DISTRIBUTION" = "buster" ]; then
+    if [ ! -f /usr/share/applications/xfce4-web-browser.desktop ] && [ -f /usr/share/applications/exo-web-browser.desktop ]; then
         sed -i "s/exo-open/env XDG_CURRENT_DESKTOP=XFCE exo-open/g" /usr/share/applications/exo-web-browser.desktop
     else
         sed -i "s/exo-open/env XDG_CURRENT_DESKTOP=XFCE exo-open/g" /usr/share/applications/xfce4-web-browser.desktop

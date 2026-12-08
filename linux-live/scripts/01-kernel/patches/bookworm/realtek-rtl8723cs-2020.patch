@@ -1,0 +1,27 @@
+--- a/Makefile
++++ b/Makefile
+@@ -2531,3 +2531,12 @@
+ 	rm -fr .tmp_versions
+ endif
+ 
++
++ifneq ($(KERNELRELEASE),)
++ifneq ($(shell sed -n '/[(][*]set_monitor_channel[)]/,/;/p' $(srctree)/include/net/cfg80211.h | grep 'struct net_device'),)
++ccflags-y += -DRTW_MONITOR_CHANNEL_HAS_NETDEV
++endif
++ifneq ($(shell sed -n '/[(][*]tdls_mgmt[)]/,/;/p' $(srctree)/include/net/cfg80211.h | grep 'int link_id'),)
++ccflags-y += -DRTW_TDLS_MGMT_HAS_LINK_ID
++endif
++endif
+--- a/os_dep/linux/ioctl_cfg80211.c
++++ b/os_dep/linux/ioctl_cfg80211.c
+@@ -8349,6 +8349,9 @@
+ #else
+ 	u8 *peer,
+ #endif
++#ifdef RTW_TDLS_MGMT_HAS_LINK_ID
++	int link_id,
++#endif
+ 	u8 action_code,
+ 	u8 dialog_token,
+ 	u16 status_code,
