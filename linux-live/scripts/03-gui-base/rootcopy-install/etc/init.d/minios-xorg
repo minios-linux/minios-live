@@ -37,7 +37,10 @@ should_start() {
 case "$1" in
 start)
     should_start || exit 0
-    start-stop-daemon --start --quiet --background --make-pidfile --pidfile "$PIDFILE" --startas /usr/bin/start-xorg.sh
+    # Give su a controlling terminal before PAM registers the session with
+    # elogind. Match startx's vt7 and keep openvt alive for PID tracking.
+    start-stop-daemon --start --quiet --background --make-pidfile --pidfile "$PIDFILE" \
+        --startas /usr/bin/openvt -- -c 7 -s -w -- /usr/bin/start-xorg.sh
     ;;
 stop)
     [ -x /usr/bin/stop-xorg.sh ] && /usr/bin/stop-xorg.sh
