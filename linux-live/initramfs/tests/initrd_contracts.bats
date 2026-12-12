@@ -148,6 +148,66 @@ contains() {
     [ "$status" -eq 0 ]
 }
 
+# Run inside Bats' run subshell. Keep all writes in the fake union and
+# record mount attempts even when production redirects their diagnostics.
+dracut_runtime() {
+    source "$ROOT/livekit-mos/lib/livekitlib"
+    local MEMORY=/memory fail="${2:-}" root="$WORK/root"
+    mkdir -p "$root/usr/lib" "$root/run/initramfs/memory/data"
+    echo "VERSION_CODENAME=$1" > "$root/usr/lib/os-release"
+    mkdir() {
+        [ "$2" = /run/initramfs ] || command mkdir "$@"
+    }
+    mknod() { :; }
+    cp() { :; }
+    cat() { echo /run/initramfs/memory/data; }
+    install_aufs_runtime_inventory() { :; }
+    perch_state_preserve() { :; }
+    boot_console_mirror_stop() { echo "finalize $1" >> "$WORK/events"; }
+    fatal() { echo "$1"; exit 42; }
+    mount() {
+        echo "$*" >> "$WORK/events"
+        [ "$*" != "$fail" ]
+    }
+    prepare_initramfs_dracut "$root"
+}
+
+@test "Resolute hands one executable shutdown tree to dracut after finalizing the log" {
+    run dracut_runtime resolute
+    [ "$status" -eq 0 ]
+    cat > "$WORK/expected" <<EOF
+-t tmpfs -o mode=0755 tmpfs run/initramfs
+-t tmpfs tmpfs tmp
+--move /memory run/initramfs/memory
+finalize $WORK/root
+--move $WORK/root/run/initramfs /run/initramfs
+EOF
+    cmp "$WORK/expected" "$WORK/events"
+}
+
+@test "Resolute fails closed instead of cloning mounts on runtime setup errors" {
+    for failure in '-t tmpfs -o mode=0755 tmpfs run/initramfs' \
+        '--move /memory run/initramfs/memory' \
+        "--move $WORK/root/run/initramfs /run/initramfs"; do
+        run dracut_runtime resolute "$failure"
+        [ "$status" -eq 42 ]
+        [ "$(tail -1 "$WORK/events")" = "$failure" ]
+        ! grep -q -- '--rbind' "$WORK/events"
+    done
+}
+
+@test "other dracut releases retain the memory bind fallback and their own run mount" {
+    run dracut_runtime trixie '--move /memory run/initramfs/memory'
+    [ "$status" -eq 0 ]
+    cat > "$WORK/expected" <<EOF
+-t tmpfs tmpfs run
+-t tmpfs tmpfs tmp
+--move /memory run/initramfs/memory
+--rbind /memory run/initramfs/memory
+EOF
+    cmp "$WORK/expected" "$WORK/events"
+}
+
 @test "root union failure stops boot while AUFS append failure remains best effort" {
     for init in "$ROOT/livekit-mos/init" "$ROOT/dracut-mos/90minios/minios-init"; do
         contains "$init" 'persistent_changes "$DATA" "$CHANGES"'

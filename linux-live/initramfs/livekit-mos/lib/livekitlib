@@ -5592,7 +5592,10 @@ prepare_shutdown_dracut() {
 # Creates a self-contained /run/initramfs with everything needed for shutdown and recreation
 #
 prepare_initramfs_dracut() {
-   local UNION="$1"
+   local UNION="$1" MOVE_RUNTIME=
+   if grep -qx 'VERSION_CODENAME=resolute' "$UNION/usr/lib/os-release"; then
+      MOVE_RUNTIME=yes
+   fi
 
    cd "$UNION"
 
@@ -5613,7 +5616,14 @@ prepare_initramfs_dracut() {
    if [ ! -e sbin/fsck.aufs ]; then ln -s /bin/true sbin/fsck.aufs 2>/dev/null || true; fi
 
    # Mount tmpfs for /run and /tmp in the new root
-   mount -t tmpfs tmpfs run 2>/dev/null || true
+   # Resolute dracut moves its noexec /run over the new root's /run.
+   # Give the shutdown tree its own executable mount, including all submounts.
+   if [ "$MOVE_RUNTIME" ]; then
+      mkdir -p run/initramfs && mount -t tmpfs -o mode=0755 tmpfs run/initramfs ||
+         fatal "Cannot mount MiniOS shutdown tree"
+   else
+      mount -t tmpfs tmpfs run 2>/dev/null || true
+   fi
    mount -t tmpfs tmpfs tmp 2>/dev/null || true
 
    # Preserve initramfs for shutdown
@@ -5680,13 +5690,15 @@ prepare_initramfs_dracut() {
 
    # Preserve /memory by moving it into the new root's /run/initramfs
    mkdir -p run/initramfs/memory
-   mount --move "$MEMORY" run/initramfs/memory 2>/dev/null || mount --rbind "$MEMORY" run/initramfs/memory || fatal "Cannot preserve MiniOS memory mounts"
+   mount --move "$MEMORY" run/initramfs/memory 2>/dev/null ||
+      { [ -z "$MOVE_RUNTIME" ] && mount --rbind "$MEMORY" run/initramfs/memory; } ||
+      fatal "Cannot preserve MiniOS memory mounts"
    [ -d ".$(cat /minios-data-path)" ] || fatal "Cannot access published MiniOS data path"
 
-   # On Resolute, dracut moves /run onto $UNION/run before switch_root.
-   # Without this bind, that move hides the module mounts and shutdown script.
-   if grep -qx 'VERSION_CODENAME=resolute' "$UNION/usr/lib/os-release"; then
-      mkdir -p /run/initramfs && mount --rbind "$UNION/run/initramfs" /run/initramfs ||
+   if [ "$MOVE_RUNTIME" ]; then
+      # Finish the last writer to the union path before handing it to dracut.
+      boot_console_mirror_stop "$UNION"
+      mkdir -p /run/initramfs && mount --move "$UNION/run/initramfs" /run/initramfs ||
          fatal "Cannot hand off MiniOS runtime mounts to dracut"
    fi
 }
