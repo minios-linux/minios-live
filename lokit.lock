@@ -19420,6 +19420,8 @@ checksums:
         INSTALL OPTIONS: 7268fa13fbd897f62031936623655373
         ? Install Live in /minios on the selected existing data partition. The device argument still identifies its parent disk. Preserve its partition table, filesystem, label and all files outside the MiniOS installation. A boot menu entry or EFI files are added separately as shown in the plan.
         : 7203e7e28f3718bc4f0f7ba55c0c0b59
+        ? Install Live in /minios on the selected existing data partition. The device argument still identifies its parent disk. Preserve its partition table, filesystem, label and all files outside the MiniOS installation. A boot menu entry or EFI files are added separately as shown in the plan. The installed kernel entries identify the filesystem by UUID (bootuuid=), not by device name or label. All source initrds must support bootuuid; if they do not, use a newer MiniOS ISO.
+        : 61cfdc6bddc48717458f44636e7d6efc
         ? 'Installation mode. Default: live. On live images without the required native installation contracts, only live is accepted; native mode is hidden and rejected.'
         : d4ee2f83d7c885f5088562b261eab4c8
         Keyboard: 6ce4d85a628a88bbdb3ac24a8e5a9c2e
@@ -19446,6 +19448,8 @@ checksums:
         MiniOS Installer: 31b5be7c99c8cc36568b4aa251c039c7
         MiniOS capacity to release from the alongside shrink candidate.: 288fa2be8430f00f4a5a822ae4db6464
         NAME: ad32e604e17467fc435538334fbddf3e
+        ? Native installation only. Allow required package downloads. The CLI default is disabled.  The installer checks repository access before modifying the disk. It downloads indexes and packages directly to the target after preparing the filesystem.  Keep the network connected. A mandatory download failure stops installation without rolling back disk changes.  The minios-native-dracut dependency supplies a conventional dracut initramfs toolchain even when the live image uses livekit-mos. Without downloads, single-system erase-all can use EXTLINUX on BIOS or the verified live-medium EFI chain with a minimal native GRUB configuration on UEFI.
+        : ffe28ec58b5aff1ca5a8b22b3c6e531c
         ? Native installation only. Allow required package downloads. The CLI default is disabled.  The minios-native-dracut dependency supplies a conventional dracut initramfs toolchain even when the live image uses livekit-mos. Without downloads, single-system erase-all can use EXTLINUX on BIOS or the verified live-medium EFI chain with a minimal native GRUB configuration on UEFI.
         : d6b3ff6b31e6d0989e9929aad911c64a
         'Native installation only. Swap size. Default: 0.': 2a92fd1d1e881491241f42e1ba93eb64
@@ -19586,6 +19590,8 @@ checksums:
         INSTALL OPTIONS: 7268fa13fbd897f62031936623655373
         ? Install Live in /minios on the selected existing data partition. The device argument still identifies its parent disk. Preserve its partition table, filesystem, label and all files outside the MiniOS installation. A boot menu entry or EFI files are added separately as shown in the plan.
         : 7203e7e28f3718bc4f0f7ba55c0c0b59
+        ? Install Live in /minios on the selected existing data partition. The device argument still identifies its parent disk. Preserve its partition table, filesystem, label and all files outside the MiniOS installation. A boot menu entry or EFI files are added separately as shown in the plan. The installed kernel entries identify the filesystem by UUID (bootuuid=), not by device name or label. All source initrds must support bootuuid; if they do not, use a newer MiniOS ISO.
+        : 61cfdc6bddc48717458f44636e7d6efc
         ? 'Installation mode. Default: live. On live images without the required native installation contracts, only live is accepted; native mode is hidden and rejected.'
         : d4ee2f83d7c885f5088562b261eab4c8
         Keyboard: 6ce4d85a628a88bbdb3ac24a8e5a9c2e
@@ -19612,6 +19618,8 @@ checksums:
         MiniOS Installer: 31b5be7c99c8cc36568b4aa251c039c7
         MiniOS capacity to release from the alongside shrink candidate.: 288fa2be8430f00f4a5a822ae4db6464
         NAME: ad32e604e17467fc435538334fbddf3e
+        ? Native installation only. Allow required package downloads. The CLI default is disabled.  The installer checks repository access before modifying the disk. It downloads indexes and packages directly to the target after preparing the filesystem.  Keep the network connected. A mandatory download failure stops installation without rolling back disk changes.  The minios-native-dracut dependency supplies a conventional dracut initramfs toolchain even when the live image uses livekit-mos. Without downloads, single-system erase-all can use EXTLINUX on BIOS or the verified live-medium EFI chain with a minimal native GRUB configuration on UEFI.
+        : ffe28ec58b5aff1ca5a8b22b3c6e531c
         ? Native installation only. Allow required package downloads. The CLI default is disabled.  The minios-native-dracut dependency supplies a conventional dracut initramfs toolchain even when the live image uses livekit-mos. Without downloads, single-system erase-all can use EXTLINUX on BIOS or the verified live-medium EFI chain with a minimal native GRUB configuration on UEFI.
         : d6b3ff6b31e6d0989e9929aad911c64a
         'Native installation only. Swap size. Default: 0.': 2a92fd1d1e881491241f42e1ba93eb64
@@ -19752,6 +19760,8 @@ checksums:
         INSTALL OPTIONS: 7268fa13fbd897f62031936623655373
         ? Install Live in /minios on the selected existing data partition. The device argument still identifies its parent disk. Preserve its partition table, filesystem, label and all files outside the MiniOS installation. A boot menu entry or EFI files are added separately as shown in the plan.
         : 7203e7e28f3718bc4f0f7ba55c0c0b59
+        ? Install Live in /minios on the selected existing data partition. The device argument still identifies its parent disk. Preserve its partition table, filesystem, label and all files outside the MiniOS installation. A boot menu entry or EFI files are added separately as shown in the plan. The installed kernel entries identify the filesystem by UUID (bootuuid=), not by device name or label. All source initrds must support bootuuid; if they do not, use a newer MiniOS ISO.
+        : 61cfdc6bddc48717458f44636e7d6efc
         ? 'Installation mode. Default: live. On live images without the required native installation contracts, only live is accepted; native mode is hidden and rejected.'
         : d4ee2f83d7c885f5088562b261eab4c8
         Keyboard: 6ce4d85a628a88bbdb3ac24a8e5a9c2e
@@ -19778,6 +19788,8 @@ checksums:
         MiniOS Installer: 31b5be7c99c8cc36568b4aa251c039c7
         MiniOS capacity to release from the alongside shrink candidate.: 288fa2be8430f00f4a5a822ae4db6464
         NAME: ad32e604e17467fc435538334fbddf3e
+        ? Native installation only. Allow required package downloads. The CLI default is disabled.  The installer checks repository access before modifying the disk. It downloads indexes and packages directly to the target after preparing the filesystem.  Keep the network connected. A mandatory download failure stops installation without rolling back disk changes.  The minios-native-dracut dependency supplies a conventional dracut initramfs toolchain even when the live image uses livekit-mos. Without downloads, single-system erase-all can use EXTLINUX on BIOS or the verified live-medium EFI chain with a minimal native GRUB configuration on UEFI.
+        : ffe28ec58b5aff1ca5a8b22b3c6e531c
         ? Native installation only. Allow required package downloads. The CLI default is disabled.  The minios-native-dracut dependency supplies a conventional dracut initramfs toolchain even when the live image uses livekit-mos. Without downloads, single-system erase-all can use EXTLINUX on BIOS or the verified live-medium EFI chain with a minimal native GRUB configuration on UEFI.
         : d6b3ff6b31e6d0989e9929aad911c64a
         'Native installation only. Swap size. Default: 0.': 2a92fd1d1e881491241f42e1ba93eb64
@@ -19918,6 +19930,8 @@ checksums:
         INSTALL OPTIONS: 7268fa13fbd897f62031936623655373
         ? Install Live in /minios on the selected existing data partition. The device argument still identifies its parent disk. Preserve its partition table, filesystem, label and all files outside the MiniOS installation. A boot menu entry or EFI files are added separately as shown in the plan.
         : 7203e7e28f3718bc4f0f7ba55c0c0b59
+        ? Install Live in /minios on the selected existing data partition. The device argument still identifies its parent disk. Preserve its partition table, filesystem, label and all files outside the MiniOS installation. A boot menu entry or EFI files are added separately as shown in the plan. The installed kernel entries identify the filesystem by UUID (bootuuid=), not by device name or label. All source initrds must support bootuuid; if they do not, use a newer MiniOS ISO.
+        : 61cfdc6bddc48717458f44636e7d6efc
         ? 'Installation mode. Default: live. On live images without the required native installation contracts, only live is accepted; native mode is hidden and rejected.'
         : d4ee2f83d7c885f5088562b261eab4c8
         Keyboard: 6ce4d85a628a88bbdb3ac24a8e5a9c2e
@@ -19944,6 +19958,8 @@ checksums:
         MiniOS Installer: 31b5be7c99c8cc36568b4aa251c039c7
         MiniOS capacity to release from the alongside shrink candidate.: 288fa2be8430f00f4a5a822ae4db6464
         NAME: ad32e604e17467fc435538334fbddf3e
+        ? Native installation only. Allow required package downloads. The CLI default is disabled.  The installer checks repository access before modifying the disk. It downloads indexes and packages directly to the target after preparing the filesystem.  Keep the network connected. A mandatory download failure stops installation without rolling back disk changes.  The minios-native-dracut dependency supplies a conventional dracut initramfs toolchain even when the live image uses livekit-mos. Without downloads, single-system erase-all can use EXTLINUX on BIOS or the verified live-medium EFI chain with a minimal native GRUB configuration on UEFI.
+        : ffe28ec58b5aff1ca5a8b22b3c6e531c
         ? Native installation only. Allow required package downloads. The CLI default is disabled.  The minios-native-dracut dependency supplies a conventional dracut initramfs toolchain even when the live image uses livekit-mos. Without downloads, single-system erase-all can use EXTLINUX on BIOS or the verified live-medium EFI chain with a minimal native GRUB configuration on UEFI.
         : d6b3ff6b31e6d0989e9929aad911c64a
         'Native installation only. Swap size. Default: 0.': 2a92fd1d1e881491241f42e1ba93eb64
@@ -20084,6 +20100,8 @@ checksums:
         INSTALL OPTIONS: 7268fa13fbd897f62031936623655373
         ? Install Live in /minios on the selected existing data partition. The device argument still identifies its parent disk. Preserve its partition table, filesystem, label and all files outside the MiniOS installation. A boot menu entry or EFI files are added separately as shown in the plan.
         : 7203e7e28f3718bc4f0f7ba55c0c0b59
+        ? Install Live in /minios on the selected existing data partition. The device argument still identifies its parent disk. Preserve its partition table, filesystem, label and all files outside the MiniOS installation. A boot menu entry or EFI files are added separately as shown in the plan. The installed kernel entries identify the filesystem by UUID (bootuuid=), not by device name or label. All source initrds must support bootuuid; if they do not, use a newer MiniOS ISO.
+        : 61cfdc6bddc48717458f44636e7d6efc
         ? 'Installation mode. Default: live. On live images without the required native installation contracts, only live is accepted; native mode is hidden and rejected.'
         : d4ee2f83d7c885f5088562b261eab4c8
         Keyboard: 6ce4d85a628a88bbdb3ac24a8e5a9c2e
@@ -20110,6 +20128,8 @@ checksums:
         MiniOS Installer: 31b5be7c99c8cc36568b4aa251c039c7
         MiniOS capacity to release from the alongside shrink candidate.: 288fa2be8430f00f4a5a822ae4db6464
         NAME: ad32e604e17467fc435538334fbddf3e
+        ? Native installation only. Allow required package downloads. The CLI default is disabled.  The installer checks repository access before modifying the disk. It downloads indexes and packages directly to the target after preparing the filesystem.  Keep the network connected. A mandatory download failure stops installation without rolling back disk changes.  The minios-native-dracut dependency supplies a conventional dracut initramfs toolchain even when the live image uses livekit-mos. Without downloads, single-system erase-all can use EXTLINUX on BIOS or the verified live-medium EFI chain with a minimal native GRUB configuration on UEFI.
+        : ffe28ec58b5aff1ca5a8b22b3c6e531c
         ? Native installation only. Allow required package downloads. The CLI default is disabled.  The minios-native-dracut dependency supplies a conventional dracut initramfs toolchain even when the live image uses livekit-mos. Without downloads, single-system erase-all can use EXTLINUX on BIOS or the verified live-medium EFI chain with a minimal native GRUB configuration on UEFI.
         : d6b3ff6b31e6d0989e9929aad911c64a
         'Native installation only. Swap size. Default: 0.': 2a92fd1d1e881491241f42e1ba93eb64
@@ -20250,6 +20270,8 @@ checksums:
         INSTALL OPTIONS: 7268fa13fbd897f62031936623655373
         ? Install Live in /minios on the selected existing data partition. The device argument still identifies its parent disk. Preserve its partition table, filesystem, label and all files outside the MiniOS installation. A boot menu entry or EFI files are added separately as shown in the plan.
         : 7203e7e28f3718bc4f0f7ba55c0c0b59
+        ? Install Live in /minios on the selected existing data partition. The device argument still identifies its parent disk. Preserve its partition table, filesystem, label and all files outside the MiniOS installation. A boot menu entry or EFI files are added separately as shown in the plan. The installed kernel entries identify the filesystem by UUID (bootuuid=), not by device name or label. All source initrds must support bootuuid; if they do not, use a newer MiniOS ISO.
+        : 61cfdc6bddc48717458f44636e7d6efc
         ? 'Installation mode. Default: live. On live images without the required native installation contracts, only live is accepted; native mode is hidden and rejected.'
         : d4ee2f83d7c885f5088562b261eab4c8
         Keyboard: 6ce4d85a628a88bbdb3ac24a8e5a9c2e
@@ -20276,6 +20298,8 @@ checksums:
         MiniOS Installer: 31b5be7c99c8cc36568b4aa251c039c7
         MiniOS capacity to release from the alongside shrink candidate.: 288fa2be8430f00f4a5a822ae4db6464
         NAME: ad32e604e17467fc435538334fbddf3e
+        ? Native installation only. Allow required package downloads. The CLI default is disabled.  The installer checks repository access before modifying the disk. It downloads indexes and packages directly to the target after preparing the filesystem.  Keep the network connected. A mandatory download failure stops installation without rolling back disk changes.  The minios-native-dracut dependency supplies a conventional dracut initramfs toolchain even when the live image uses livekit-mos. Without downloads, single-system erase-all can use EXTLINUX on BIOS or the verified live-medium EFI chain with a minimal native GRUB configuration on UEFI.
+        : ffe28ec58b5aff1ca5a8b22b3c6e531c
         ? Native installation only. Allow required package downloads. The CLI default is disabled.  The minios-native-dracut dependency supplies a conventional dracut initramfs toolchain even when the live image uses livekit-mos. Without downloads, single-system erase-all can use EXTLINUX on BIOS or the verified live-medium EFI chain with a minimal native GRUB configuration on UEFI.
         : d6b3ff6b31e6d0989e9929aad911c64a
         'Native installation only. Swap size. Default: 0.': 2a92fd1d1e881491241f42e1ba93eb64
@@ -20416,6 +20440,8 @@ checksums:
         INSTALL OPTIONS: 7268fa13fbd897f62031936623655373
         ? Install Live in /minios on the selected existing data partition. The device argument still identifies its parent disk. Preserve its partition table, filesystem, label and all files outside the MiniOS installation. A boot menu entry or EFI files are added separately as shown in the plan.
         : 7203e7e28f3718bc4f0f7ba55c0c0b59
+        ? Install Live in /minios on the selected existing data partition. The device argument still identifies its parent disk. Preserve its partition table, filesystem, label and all files outside the MiniOS installation. A boot menu entry or EFI files are added separately as shown in the plan. The installed kernel entries identify the filesystem by UUID (bootuuid=), not by device name or label. All source initrds must support bootuuid; if they do not, use a newer MiniOS ISO.
+        : 61cfdc6bddc48717458f44636e7d6efc
         ? 'Installation mode. Default: live. On live images without the required native installation contracts, only live is accepted; native mode is hidden and rejected.'
         : d4ee2f83d7c885f5088562b261eab4c8
         Keyboard: 6ce4d85a628a88bbdb3ac24a8e5a9c2e
@@ -20442,6 +20468,8 @@ checksums:
         MiniOS Installer: 31b5be7c99c8cc36568b4aa251c039c7
         MiniOS capacity to release from the alongside shrink candidate.: 288fa2be8430f00f4a5a822ae4db6464
         NAME: ad32e604e17467fc435538334fbddf3e
+        ? Native installation only. Allow required package downloads. The CLI default is disabled.  The installer checks repository access before modifying the disk. It downloads indexes and packages directly to the target after preparing the filesystem.  Keep the network connected. A mandatory download failure stops installation without rolling back disk changes.  The minios-native-dracut dependency supplies a conventional dracut initramfs toolchain even when the live image uses livekit-mos. Without downloads, single-system erase-all can use EXTLINUX on BIOS or the verified live-medium EFI chain with a minimal native GRUB configuration on UEFI.
+        : ffe28ec58b5aff1ca5a8b22b3c6e531c
         ? Native installation only. Allow required package downloads. The CLI default is disabled.  The minios-native-dracut dependency supplies a conventional dracut initramfs toolchain even when the live image uses livekit-mos. Without downloads, single-system erase-all can use EXTLINUX on BIOS or the verified live-medium EFI chain with a minimal native GRUB configuration on UEFI.
         : d6b3ff6b31e6d0989e9929aad911c64a
         'Native installation only. Swap size. Default: 0.': 2a92fd1d1e881491241f42e1ba93eb64
@@ -20582,6 +20610,8 @@ checksums:
         INSTALL OPTIONS: 7268fa13fbd897f62031936623655373
         ? Install Live in /minios on the selected existing data partition. The device argument still identifies its parent disk. Preserve its partition table, filesystem, label and all files outside the MiniOS installation. A boot menu entry or EFI files are added separately as shown in the plan.
         : 7203e7e28f3718bc4f0f7ba55c0c0b59
+        ? Install Live in /minios on the selected existing data partition. The device argument still identifies its parent disk. Preserve its partition table, filesystem, label and all files outside the MiniOS installation. A boot menu entry or EFI files are added separately as shown in the plan. The installed kernel entries identify the filesystem by UUID (bootuuid=), not by device name or label. All source initrds must support bootuuid; if they do not, use a newer MiniOS ISO.
+        : 61cfdc6bddc48717458f44636e7d6efc
         ? 'Installation mode. Default: live. On live images without the required native installation contracts, only live is accepted; native mode is hidden and rejected.'
         : d4ee2f83d7c885f5088562b261eab4c8
         Keyboard: 6ce4d85a628a88bbdb3ac24a8e5a9c2e
@@ -20608,6 +20638,8 @@ checksums:
         MiniOS Installer: 31b5be7c99c8cc36568b4aa251c039c7
         MiniOS capacity to release from the alongside shrink candidate.: 288fa2be8430f00f4a5a822ae4db6464
         NAME: ad32e604e17467fc435538334fbddf3e
+        ? Native installation only. Allow required package downloads. The CLI default is disabled.  The installer checks repository access before modifying the disk. It downloads indexes and packages directly to the target after preparing the filesystem.  Keep the network connected. A mandatory download failure stops installation without rolling back disk changes.  The minios-native-dracut dependency supplies a conventional dracut initramfs toolchain even when the live image uses livekit-mos. Without downloads, single-system erase-all can use EXTLINUX on BIOS or the verified live-medium EFI chain with a minimal native GRUB configuration on UEFI.
+        : ffe28ec58b5aff1ca5a8b22b3c6e531c
         ? Native installation only. Allow required package downloads. The CLI default is disabled.  The minios-native-dracut dependency supplies a conventional dracut initramfs toolchain even when the live image uses livekit-mos. Without downloads, single-system erase-all can use EXTLINUX on BIOS or the verified live-medium EFI chain with a minimal native GRUB configuration on UEFI.
         : d6b3ff6b31e6d0989e9929aad911c64a
         'Native installation only. Swap size. Default: 0.': 2a92fd1d1e881491241f42e1ba93eb64
@@ -21381,6 +21413,7 @@ checksums:
         ? An interrupted EFI update may have left a previous MiniOS loader at {backup} on the EFI system partition. Do not start another update. Inspect EFI/minios and the backup and verify which installation each belongs to. If EFI/minios is missing and the backup is the correct loader, restore it to EFI/minios. If both exist, verify the matching installation before restoring or removing anything.
         : 49107eccbf920577b6fdf60f7b9e301b
         Another installer is using the selected NTFS partition.: ff1c35e455d6d776b80bd6c4ea65776b
+        Another process is using {partition}. Wait for it to finish, then retry.: 9e797e03e35bb74552cb6f76e9d28011
         Autenticação é necessária para executar o instalador MiniOS: 54700ffc3c628a47f2726dc19b511af8
         Autentikasi diperlukan untuk menjalankan MiniOS Installer: 5e85d0b008c175a441cc65bcd919f26e
         Authentication is required to run MiniOS Installer: 2ccc935d16cd694e8c7182d917068fd6
@@ -21391,24 +21424,33 @@ checksums:
         BIOS installation requires 512-byte logical sectors. Choose UEFI/GPT.: a6549505587a7f567b4aa57d97cfa27d
         ? Back up important data before continuing. This installation shrinks an existing filesystem and changes the partition table. If resizing fails or the installation is interrupted, data may be lost. Installing alongside another system also changes boot configuration, so boot repair may be required.
         : 3b09badff8aa78672b45cfc7d01b5115
+        'Boot package preflight failed before disk modification: {error}': 39023f79de24afd9e57909ede457a93f
         Boot setup started. Inspect the installation log before retrying; disk changes were not undone.: 5bd882fc19e45a8021c470a2b14d7780
         'Boot: add MiniOS to the firmware menu on {esp}; preserve EFI/BOOT and the existing default (Boot{first}).': 6200eaddf31818e1e823f5a97e2dc64a
         'Boot: append MiniOS to the existing GRUB menu on {part}; preserve its default, MBR and active partition.': fb9c2db3bbed95972170373bf472727a
+        'Bundle path is a symbolic link: {path}': f1d28273e20658e8779bb941f45e7c94
         Cannot allocate a unique label for Live boot.: b384235dc21e16667aef424c386e20c2
+        'Cannot combine monolithic dpkg snapshots from independent or unidentified modules: {module}': 35a88ce7ede5d6a7fd5bbc37f873cde1
         Cannot determine the identity of the NTFS directory.: e51e98d1adb25dd29c44c5bcacf1d522
         Cannot identify the disk containing the ISO. Use an ISO on a separate local disk.: 3b977759656ff79c58100ac042306069
         Cannot identify the existing UEFI boot order.: 70940fb970ebd2f8c717ccfaa1fe83bd
         Cannot identify the filesystem containing the GRUB configuration.: 1588d34eff31b4609df2701ea0f67caf
         Cannot identify the mounted boot filesystem.: 4fcb60677524a2090bf2ec305f8d4ff2
         Cannot inspect the existing UEFI boot entries.: 9fdc090e11eb571b8c2bac28f4c6f632
+        'Cannot materialize bundles through a symbolic link: {path}': cd13a32dcd06ce90131efa603e31569c
         'Cannot read registered kernel file list: {package}': f40632e16d3ae6cc8edbb0be0b0ae4c3
+        'Cannot resolve package payload path in the selected modules: {path}': d3650205ed011b29d85c3f3343d1e1c6
         Cannot uniquely identify an existing Linux BIOS GRUB installation.: a9b4799c08577d5c2396648253a4ad5a
         Cannot verify atomic replacement of minios on the selected filesystem.: c99b4fa3057865c80704b8065089cb92
         Cannot verify kernel APT marks and holds.: bd8244b8c18cb0da17b16e3549c497c5
+        Cannot verify package files for {package} in the selected monolithic dpkg snapshots.: 538b445e9a78cb80740731dc9b52f0cc
+        Cannot verify removal of {package} from the selected monolithic dpkg snapshots.: ae87e057140de92ea66090451b9dbbb6
+        'Cannot verify removal of {package}: {path} remains in the selected modules.': 1f66ae86ddd46b15e44aa38799dc3e40
         Cannot verify the existing BIOS GRUB configuration.: b453421402890a3e4d6faa38551bf6cf
         Cannot verify the existing GRUB embedding area.: 0261d0fcc4f7178c9494d6b43c7c22a2
         Cannot verify the published minios directory.: 412762fd8ee49a43ccaf3d3e7d1187d9
         Cannot verify the retained minios directory.: 2d65ae0c36ce985ff6a154f60696a0f1
+        Cannot verify the selected version of {package} in the monolithic dpkg snapshots.: 5e066fa10de3dd1b75059a187bbd1d51
         Changes already completed on the selected disk will not be rolled back. Canceling may leave the MiniOS installation incomplete.: 4b0d20c45be6db78c7634651b1dbe491
         Changes are saved directly on the MiniOS partition and remain available after restart.: 8be01d16375369ed639f292c8a948ebc
         Changes are saved in a fixed-size container; the selected amount of disk space is reserved for it.: 77e14921bc3cbaa23d573c9330bd3fb9
@@ -21419,6 +21461,9 @@ checksums:
         Changes made during this session will be lost after restart.: d530e171f4770b5adfbd83817e8769f7
         Changes will be saved directly on the MiniOS partition.: 54d3fe8d8b3292a1df12b7c729f5db81
         Check the complete configuration and planned disk changes before installation starts.: 80156f2455a34788abae9db9e7de2b2b
+        ? Checking how much space can be freed on {partition} for installation alongside another system. You can select another disk while this runs.
+        : 480d2032888b239df12ffa98abbce261
+        Checking the selected disk. The installation plan will appear here when the check finishes.: 4b811f47fb1dee5bbacc4ee956f34ba3
         Choose ISO…: 5e625848a436f05919fcf0867508055b
         Choose a MiniOS Live ISO: 15145962c50a52927fab37614165bec9
         Choose a regular ISO image.: 3f4744a2627b6fbcd32a46dd24d0a392
@@ -21457,7 +21502,10 @@ checksums:
         Create…: 46d1ca2e3df150d236f70d37515d7f0f
         Creates a partition in unallocated disk space. The review shows how MiniOS will be added to the boot menu.: 1b8d82dfb26e0b3b6c6a7a441abf807f
         Delete everything in {path}:/minios, including saved sessions, installed packages and user modules.: 313fa70ac86efd9e4c88c8ba4b1151a3
+        Directory installation requires a MiniOS image whose initrds support bootuuid. Select a newer MiniOS ISO.: eeeed26bbd43b4661af395c264fb327f
         Discard Changes: 4b0cf762c3ea866548fa781d2616752d
+        Download missing packages to the target disk (recommended): bdfea90859c9a85c54a2b8494d2fd6ef
+        Downloading boot packages to the target disk...: 8a78c225b183d5c1125871dac72a1991
         Downloading the mandatory native kernel toolchain before modifying the disk...: 19ac53fdd1fb577a89da3e4863e53c41
         DynBlk and VMDK session storage are unavailable while Secure Boot is enabled.: 81f0d9ad2fab70eb81cd9d0f6b7af0d1
         DynBlk compression is unavailable with LUKS encryption.: c77e4920d2d8181afe4b1246dba791a4
@@ -21513,6 +21561,7 @@ checksums:
         Instalar MiniOS: 991b1fb65628a40edbb529b4ed4945d6
         Install Live in /minios on an existing partition: 07c372c66c45932161dc454a7c203fa6
         Install MiniOS: c766375a4b06280024c2d1c0d89defbf
+        Install efibootmgr in the live system to check the UEFI boot entries.: ef00cde508a67d28343ed0a05d3e9678
         Install extlinux on the running system before preparing BIOS media from another ISO.: d7d4ab972b66cfc4b44dd128feeb6ed0
         Install this system permanently to your hard disk: 4a2c25723bfc00ab9d6ea76a0325dc83
         Installa MiniOS: 5483c8d14953df21fba48b1c4d38e2a9
@@ -21522,7 +21571,10 @@ checksums:
         'Insufficient space for transactional publication on {esp}: need {need} bytes, have {free}.': 79f2fb9e153c148ad2e9fd1db65adb94
         Invalid BIOS boot image size.: 3ea659d1b02e7c7385f76e4c510d7139
         Invalid Live filesystem label.: 04de3a9b105208e0bea50f443dbd49ba
+        'Invalid dpkg database directory in the selected modules: {path}': 700113326e4734ffb3c59fa2bb3446ed
         Invalid installation directory.: 8461efaba07a96140f33e7e94b1a5a54
+        'Invalid package file list in the selected modules: {path}': fc959554af3daa8a72b957cc1d3cd718
+        Invalid package identity in legacy dpkg status.: 121c7d43539f1e36e70de575de62c003
         'Kernel APT mark/hold mismatch: {package}': 74d6747bf9eecb0360a1928eabfe3667
         Kernel package registration left an inconsistent dpkg database.: 475f759d44fe412a6a644a4adbcfba5d
         'Kernel package registration verification failed: {command}': 22e2ca99c52e88f8b897040a6c769d31
@@ -21537,7 +21589,9 @@ checksums:
         Mapped partition layouts cannot be resized safely: 5bfcca4b2c8eb3d66cf3f2a624ba997e
         MiB (classic installation only): ea553f2f37c4ad564cbb5ddd82098542
         MiniOS Installer: 31b5be7c99c8cc36568b4aa251c039c7
+        MiniOS cannot safely write to {partition}. Choose another partition or check this one for errors in Windows.: 4af0720792ace7b5bd44027007601b80
         MiniOS installieren: befc12edf9e37116c46e0b69ba436f02
+        MiniOS source directory not found.: f5470d34ed4f72ef06034a4e7695b310
         Modular installation: 32b23ee75b8ec26ec0dd085f087aeeb2
         ? 'Modular live system: keeps MiniOS modules and can save changes between reboots. Designed for portable installations, especially on USB drives.'
         : e461bc69c0a2defd5afacb394a08b626
@@ -21545,10 +21599,14 @@ checksums:
         NTFS is hibernated, encrypted, unclean, or not safe to resize.: 4630e568cb87fd07ad9191de98e07fd4
         NTFS is missing minios and has unverified replacement staging. No data was changed; inspect it manually.: ccbc5679f59b6f0faed638f2334c3293
         Native UEFI install requires the verified EFI chain and GRUB configuration tools.: c2de03fff7b9257c7f157085e77d384c
+        Native installation from fragmented package modules requires the minios-dpkg-state package (12.0.0 or newer).: 1e8512f40e53c83c538d9e9eaab0b8f7
         Native session storage needs a POSIX filesystem.: a9b34e13827467ba54cdcb9f326a5bb8
         Nested partition layouts cannot be resized safely: 370cd8545b0746486ec36263c18eeb15
+        No dpkg database in the selected modules.: f305db5a1b85886165b6b963c6b014f5
         No installation disks were found.: 53e42a797940c68bb71303c716fd6c34
+        No live APT indexes. Dependencies will be resolved on the target disk.: 288b8876f92119d39db7dc82225bcff7
         No partition is available to resize: 0453f9b4c6dc9e37d107ec84e74eb71b
+        No regular dpkg status file in the selected modules.: c1c9cf5f0dd588ac34de3940293a2bff
         No supported Live kernel entries were found.: 09dba1862ff1d78960a95a5a44c4b8b6
         No verified path to preserve the existing BIOS loader. Select another disk or boot under UEFI.: bca5316e431995a5f8247fefabef4928
         None: 6adf97f83acf6453d4a6a4b1070f3754
@@ -21556,6 +21614,7 @@ checksums:
         Offline UEFI fallback is supported only with a newly created EFI system partition.: ed6bfe3dd80c0147881edbb1d8be4856
         'Offline bootloader fallback will be used. Missing optional packages: {packages}': cc7079297421756a75ac0211a6db362b
         On first boot you create a LUKS password; later boots require it to access saved changes.: 4aa18278518a1e85439b095230a3cae3
+        Package download failed. Continuing with the offline bootloader.: e65494f10f600c348408ead33b1e1a6a
         Partition layout does not match the installation plan.: 2c687a1f60a5849ca1bdeab62ed2c2d8
         Partition or filesystem changes may already be present. The new boot entry was not activated.: 0f04ddb7d089277bfb142de196bfb57f
         ? Recommended for a regular installation. Administration requires your password, SSH allows password login for users but blocks root login, and XRDP is limited to local or tunneled connections.
@@ -21570,6 +21629,8 @@ checksums:
         'Remote access services: {services}': 6407e6a92f4a0e1db073a1bd10526226
         'Remote access services: none enabled': 02482b2e12d48c349c809ee0a597184b
         Replace directory and install: adb111a63b491077e46c617b1dc8e758
+        Required boot packages cannot be downloaded. Check the internet connection and APT availability.: 28998c80ae661ce3cfb759843a02524d
+        'Required boot packages could not be downloaded to the target disk: {error}': 711d9016e66bfaed921623989d5f78c2
         Reset staged changes: ca9fe46b0f1e0d5a679f9dbcddd7d69e
         Resize…: 22a387ffa2f8691b03c2d93bb54c9058
         Reused EFI system partition does not have enough free space for transactional publication.: 61d87b1f140e1fe6208c98d97d0e9c1c
@@ -21582,6 +21643,7 @@ checksums:
         Se requiere autenticación para ejecutar el instalador de MiniOS: fd2afea63bd73d0417f6de3b8602f8a6
         Select MiniOS modules, disk layout, and how live-system changes should be stored.: 9fac1da513a485e16741ac6c234d3ac4
         Select a direct data partition for Live directory installation.: 5a2ad044950401cb9cb34f4f917b59be
+        Selected modules mix monolithic and fragmented dpkg status.: ba227078c3feb0d04fb0a5526e8c2725
         Session encryption requires a persistence storage mode.: 3eddf0f34d597e2a54195bc5edcb745d
         'Session encryption:': c789dbb40f334b01a2694a7065ae74a5
         Set language, time zone, network, keyboard, and user accounts.: efdfff8586fe7dc20e3eef297d152259
@@ -21626,6 +21688,8 @@ checksums:
         The generated GRUB configuration requires GRUB 2.12 and cannot be loaded by the IA32 GRUB 2.06 core.: 9d9f3a931362e5356d0872f9ab43fdfa
         The installation plan changed. Review the disk and boot changes again.: 6313ddf5845d3f4a109fd6060f47a7f4
         The installation staging directory changed. No staging data was removed.: 174b8eed0d83e7582fbe2331279c05bf
+        ? The installer downloads boot packages after preparing the target disk. Keep the internet connection active until installation finishes. If a required download fails, disk changes cannot be undone.
+        : 4369e5fd769bb7c4b401e1105418373e
         The installer recovery directory is not private.: b07b6c33ef181173f2e7f4cc3ae22e2e
         The installer recovery mount does not match the selected NTFS partition.: 0133f3260a4286a90a678887e7632f4f
         The installer recovery mountpoint is not a directory.: f256a96a8cff964839200d5bbde949de
@@ -21656,11 +21720,15 @@ checksums:
         The selected ISO changed. Select it again.: f0905a00616d59fc1b3dba7408457baa
         The selected ISO has not been measured yet.: e21af3feeb74c3d38fc8708af871223e
         The selected data partition changed.: 0b5426e5e0b6918729602b897440950e
+        The selected monolithic dpkg snapshot does not match the merged package file lists.: b05d92b9b2996b266f3be76584a88424
+        The selected monolithic dpkg snapshot is hidden by a later module.: e5864ab39e6e87b4008d0715b852e7ab
         The selected partition changed before NTFS recovery.: a7321d7b27f5615063f6f0c215308a4c
         The selected partition must be unmounted.: f56cc30fe57896d13ed8d12311349f1c
         The shared ESP already contains EFI/minios. A new installation cannot replace that loader.: 2ef5f9987e940afa7aa5827ba4dc58e1
         The source already specifies a Live data location.: 6328b5c0317bc95fb196ea5b8287f8d4
         The source has no Live GRUB menu.: fad1c606e354fbccaca6e6ee113ddfe6
+        The source has unsupported Live kernel arguments.: 2e0a7c5865721e48f606645e587e3bcf
+        The source has unsupported Live kernel or initrd paths.: c2a0b41e245a0c027f6c746d5d29c98a
         The specified data PARTUUID does not uniquely identify a supported partition on this disk.: e11cc1f2db6beb0581f63317fc21c57f
         ? The system and applications are stored in compressed modules and take up less disk space. Settings, additionally installed applications, and files are saved separately from the modules, in sessions. You can create sessions for different tasks, including encrypted sessions, and select them at boot.
         : 5856440fd67541c03862ab0339df2a20
@@ -21705,6 +21773,8 @@ checksums:
         Use running medium: 1254035a1590291e76accbb68b304711
         Using the native kernel toolchain already present on the live system.: 50842b67ef468004f4c79bb18f288b18
         Validated format-1 kernel {version} before disk modification.: 77d45b9e83d9a1c47bdbb88982600967
+        ? Windows has saved its session on {partition}. MiniOS cannot write to this partition without risking your data. Start Windows, save your work, then hold Shift while choosing Shut down. Once the computer is off, start MiniOS again.
+        : 4e5709e40095c17f09b74f3596a920f9
         apt-mark is required to preserve the native initramfs provider.: 6b79e2985618fb4a03183f8b4a491fc6
         completely delete and replace an existing /minios: d4eff78f436cd82557f5f8567da7057e
         depmod is required for format-1 kernel integration.: 4f493f6e0df9f4713ba0cec852827c54
@@ -21823,6 +21893,7 @@ checksums:
         ? An interrupted EFI update may have left a previous MiniOS loader at {backup} on the EFI system partition. Do not start another update. Inspect EFI/minios and the backup and verify which installation each belongs to. If EFI/minios is missing and the backup is the correct loader, restore it to EFI/minios. If both exist, verify the matching installation before restoring or removing anything.
         : 49107eccbf920577b6fdf60f7b9e301b
         Another installer is using the selected NTFS partition.: ff1c35e455d6d776b80bd6c4ea65776b
+        Another process is using {partition}. Wait for it to finish, then retry.: 9e797e03e35bb74552cb6f76e9d28011
         Autenticação é necessária para executar o instalador MiniOS: 54700ffc3c628a47f2726dc19b511af8
         Autentikasi diperlukan untuk menjalankan MiniOS Installer: 5e85d0b008c175a441cc65bcd919f26e
         Authentication is required to run MiniOS Installer: 2ccc935d16cd694e8c7182d917068fd6
@@ -21833,24 +21904,33 @@ checksums:
         BIOS installation requires 512-byte logical sectors. Choose UEFI/GPT.: a6549505587a7f567b4aa57d97cfa27d
         ? Back up important data before continuing. This installation shrinks an existing filesystem and changes the partition table. If resizing fails or the installation is interrupted, data may be lost. Installing alongside another system also changes boot configuration, so boot repair may be required.
         : 3b09badff8aa78672b45cfc7d01b5115
+        'Boot package preflight failed before disk modification: {error}': 39023f79de24afd9e57909ede457a93f
         Boot setup started. Inspect the installation log before retrying; disk changes were not undone.: 5bd882fc19e45a8021c470a2b14d7780
         'Boot: add MiniOS to the firmware menu on {esp}; preserve EFI/BOOT and the existing default (Boot{first}).': 6200eaddf31818e1e823f5a97e2dc64a
         'Boot: append MiniOS to the existing GRUB menu on {part}; preserve its default, MBR and active partition.': fb9c2db3bbed95972170373bf472727a
+        'Bundle path is a symbolic link: {path}': f1d28273e20658e8779bb941f45e7c94
         Cannot allocate a unique label for Live boot.: b384235dc21e16667aef424c386e20c2
+        'Cannot combine monolithic dpkg snapshots from independent or unidentified modules: {module}': 35a88ce7ede5d6a7fd5bbc37f873cde1
         Cannot determine the identity of the NTFS directory.: e51e98d1adb25dd29c44c5bcacf1d522
         Cannot identify the disk containing the ISO. Use an ISO on a separate local disk.: 3b977759656ff79c58100ac042306069
         Cannot identify the existing UEFI boot order.: 70940fb970ebd2f8c717ccfaa1fe83bd
         Cannot identify the filesystem containing the GRUB configuration.: 1588d34eff31b4609df2701ea0f67caf
         Cannot identify the mounted boot filesystem.: 4fcb60677524a2090bf2ec305f8d4ff2
         Cannot inspect the existing UEFI boot entries.: 9fdc090e11eb571b8c2bac28f4c6f632
+        'Cannot materialize bundles through a symbolic link: {path}': cd13a32dcd06ce90131efa603e31569c
         'Cannot read registered kernel file list: {package}': f40632e16d3ae6cc8edbb0be0b0ae4c3
+        'Cannot resolve package payload path in the selected modules: {path}': d3650205ed011b29d85c3f3343d1e1c6
         Cannot uniquely identify an existing Linux BIOS GRUB installation.: a9b4799c08577d5c2396648253a4ad5a
         Cannot verify atomic replacement of minios on the selected filesystem.: c99b4fa3057865c80704b8065089cb92
         Cannot verify kernel APT marks and holds.: bd8244b8c18cb0da17b16e3549c497c5
+        Cannot verify package files for {package} in the selected monolithic dpkg snapshots.: 538b445e9a78cb80740731dc9b52f0cc
+        Cannot verify removal of {package} from the selected monolithic dpkg snapshots.: ae87e057140de92ea66090451b9dbbb6
+        'Cannot verify removal of {package}: {path} remains in the selected modules.': 1f66ae86ddd46b15e44aa38799dc3e40
         Cannot verify the existing BIOS GRUB configuration.: b453421402890a3e4d6faa38551bf6cf
         Cannot verify the existing GRUB embedding area.: 0261d0fcc4f7178c9494d6b43c7c22a2
         Cannot verify the published minios directory.: 412762fd8ee49a43ccaf3d3e7d1187d9
         Cannot verify the retained minios directory.: 2d65ae0c36ce985ff6a154f60696a0f1
+        Cannot verify the selected version of {package} in the monolithic dpkg snapshots.: 5e066fa10de3dd1b75059a187bbd1d51
         Changes already completed on the selected disk will not be rolled back. Canceling may leave the MiniOS installation incomplete.: 4b0d20c45be6db78c7634651b1dbe491
         Changes are saved directly on the MiniOS partition and remain available after restart.: 8be01d16375369ed639f292c8a948ebc
         Changes are saved in a fixed-size container; the selected amount of disk space is reserved for it.: 77e14921bc3cbaa23d573c9330bd3fb9
@@ -21861,6 +21941,9 @@ checksums:
         Changes made during this session will be lost after restart.: d530e171f4770b5adfbd83817e8769f7
         Changes will be saved directly on the MiniOS partition.: 54d3fe8d8b3292a1df12b7c729f5db81
         Check the complete configuration and planned disk changes before installation starts.: 80156f2455a34788abae9db9e7de2b2b
+        ? Checking how much space can be freed on {partition} for installation alongside another system. You can select another disk while this runs.
+        : 480d2032888b239df12ffa98abbce261
+        Checking the selected disk. The installation plan will appear here when the check finishes.: 4b811f47fb1dee5bbacc4ee956f34ba3
         Choose ISO…: 5e625848a436f05919fcf0867508055b
         Choose a MiniOS Live ISO: 15145962c50a52927fab37614165bec9
         Choose a regular ISO image.: 3f4744a2627b6fbcd32a46dd24d0a392
@@ -21899,7 +21982,10 @@ checksums:
         Create…: 46d1ca2e3df150d236f70d37515d7f0f
         Creates a partition in unallocated disk space. The review shows how MiniOS will be added to the boot menu.: 1b8d82dfb26e0b3b6c6a7a441abf807f
         Delete everything in {path}:/minios, including saved sessions, installed packages and user modules.: 313fa70ac86efd9e4c88c8ba4b1151a3
+        Directory installation requires a MiniOS image whose initrds support bootuuid. Select a newer MiniOS ISO.: eeeed26bbd43b4661af395c264fb327f
         Discard Changes: 4b0cf762c3ea866548fa781d2616752d
+        Download missing packages to the target disk (recommended): bdfea90859c9a85c54a2b8494d2fd6ef
+        Downloading boot packages to the target disk...: 8a78c225b183d5c1125871dac72a1991
         Downloading the mandatory native kernel toolchain before modifying the disk...: 19ac53fdd1fb577a89da3e4863e53c41
         DynBlk and VMDK session storage are unavailable while Secure Boot is enabled.: 81f0d9ad2fab70eb81cd9d0f6b7af0d1
         DynBlk compression is unavailable with LUKS encryption.: c77e4920d2d8181afe4b1246dba791a4
@@ -21955,6 +22041,7 @@ checksums:
         Instalar MiniOS: 991b1fb65628a40edbb529b4ed4945d6
         Install Live in /minios on an existing partition: 07c372c66c45932161dc454a7c203fa6
         Install MiniOS: c766375a4b06280024c2d1c0d89defbf
+        Install efibootmgr in the live system to check the UEFI boot entries.: ef00cde508a67d28343ed0a05d3e9678
         Install extlinux on the running system before preparing BIOS media from another ISO.: d7d4ab972b66cfc4b44dd128feeb6ed0
         Install this system permanently to your hard disk: 4a2c25723bfc00ab9d6ea76a0325dc83
         Installa MiniOS: 5483c8d14953df21fba48b1c4d38e2a9
@@ -21964,7 +22051,10 @@ checksums:
         'Insufficient space for transactional publication on {esp}: need {need} bytes, have {free}.': 79f2fb9e153c148ad2e9fd1db65adb94
         Invalid BIOS boot image size.: 3ea659d1b02e7c7385f76e4c510d7139
         Invalid Live filesystem label.: 04de3a9b105208e0bea50f443dbd49ba
+        'Invalid dpkg database directory in the selected modules: {path}': 700113326e4734ffb3c59fa2bb3446ed
         Invalid installation directory.: 8461efaba07a96140f33e7e94b1a5a54
+        'Invalid package file list in the selected modules: {path}': fc959554af3daa8a72b957cc1d3cd718
+        Invalid package identity in legacy dpkg status.: 121c7d43539f1e36e70de575de62c003
         'Kernel APT mark/hold mismatch: {package}': 74d6747bf9eecb0360a1928eabfe3667
         Kernel package registration left an inconsistent dpkg database.: 475f759d44fe412a6a644a4adbcfba5d
         'Kernel package registration verification failed: {command}': 22e2ca99c52e88f8b897040a6c769d31
@@ -21978,7 +22068,9 @@ checksums:
         MBR layout with BIOS and UEFI boot: 6498c6f78dc52e23c0f9a22b9f110a1a
         Mapped partition layouts cannot be resized safely: 5bfcca4b2c8eb3d66cf3f2a624ba997e
         MiB (classic installation only): ea553f2f37c4ad564cbb5ddd82098542
+        MiniOS cannot safely write to {partition}. Choose another partition or check this one for errors in Windows.: 4af0720792ace7b5bd44027007601b80
         MiniOS installieren: befc12edf9e37116c46e0b69ba436f02
+        MiniOS source directory not found.: f5470d34ed4f72ef06034a4e7695b310
         Modular installation: 32b23ee75b8ec26ec0dd085f087aeeb2
         ? 'Modular live system: keeps MiniOS modules and can save changes between reboots. Designed for portable installations, especially on USB drives.'
         : e461bc69c0a2defd5afacb394a08b626
@@ -21986,10 +22078,14 @@ checksums:
         NTFS is hibernated, encrypted, unclean, or not safe to resize.: 4630e568cb87fd07ad9191de98e07fd4
         NTFS is missing minios and has unverified replacement staging. No data was changed; inspect it manually.: ccbc5679f59b6f0faed638f2334c3293
         Native UEFI install requires the verified EFI chain and GRUB configuration tools.: c2de03fff7b9257c7f157085e77d384c
+        Native installation from fragmented package modules requires the minios-dpkg-state package (12.0.0 or newer).: 1e8512f40e53c83c538d9e9eaab0b8f7
         Native session storage needs a POSIX filesystem.: a9b34e13827467ba54cdcb9f326a5bb8
         Nested partition layouts cannot be resized safely: 370cd8545b0746486ec36263c18eeb15
+        No dpkg database in the selected modules.: f305db5a1b85886165b6b963c6b014f5
         No installation disks were found.: 53e42a797940c68bb71303c716fd6c34
+        No live APT indexes. Dependencies will be resolved on the target disk.: 288b8876f92119d39db7dc82225bcff7
         No partition is available to resize: 0453f9b4c6dc9e37d107ec84e74eb71b
+        No regular dpkg status file in the selected modules.: c1c9cf5f0dd588ac34de3940293a2bff
         No supported Live kernel entries were found.: 09dba1862ff1d78960a95a5a44c4b8b6
         No verified path to preserve the existing BIOS loader. Select another disk or boot under UEFI.: bca5316e431995a5f8247fefabef4928
         None: 6adf97f83acf6453d4a6a4b1070f3754
@@ -21997,6 +22093,7 @@ checksums:
         Offline UEFI fallback is supported only with a newly created EFI system partition.: ed6bfe3dd80c0147881edbb1d8be4856
         'Offline bootloader fallback will be used. Missing optional packages: {packages}': cc7079297421756a75ac0211a6db362b
         On first boot you create a LUKS password; later boots require it to access saved changes.: 4aa18278518a1e85439b095230a3cae3
+        Package download failed. Continuing with the offline bootloader.: e65494f10f600c348408ead33b1e1a6a
         Partition layout does not match the installation plan.: 2c687a1f60a5849ca1bdeab62ed2c2d8
         Partition or filesystem changes may already be present. The new boot entry was not activated.: 0f04ddb7d089277bfb142de196bfb57f
         ? Recommended for a regular installation. Administration requires your password, SSH allows password login for users but blocks root login, and XRDP is limited to local or tunneled connections.
@@ -22011,6 +22108,8 @@ checksums:
         'Remote access services: {services}': 6407e6a92f4a0e1db073a1bd10526226
         'Remote access services: none enabled': 02482b2e12d48c349c809ee0a597184b
         Replace directory and install: adb111a63b491077e46c617b1dc8e758
+        Required boot packages cannot be downloaded. Check the internet connection and APT availability.: 28998c80ae661ce3cfb759843a02524d
+        'Required boot packages could not be downloaded to the target disk: {error}': 711d9016e66bfaed921623989d5f78c2
         Reset staged changes: ca9fe46b0f1e0d5a679f9dbcddd7d69e
         Resize…: 22a387ffa2f8691b03c2d93bb54c9058
         Reused EFI system partition does not have enough free space for transactional publication.: 61d87b1f140e1fe6208c98d97d0e9c1c
@@ -22023,6 +22122,7 @@ checksums:
         Se requiere autenticación para ejecutar el instalador de MiniOS: fd2afea63bd73d0417f6de3b8602f8a6
         Select MiniOS modules, disk layout, and how live-system changes should be stored.: 9fac1da513a485e16741ac6c234d3ac4
         Select a direct data partition for Live directory installation.: 5a2ad044950401cb9cb34f4f917b59be
+        Selected modules mix monolithic and fragmented dpkg status.: ba227078c3feb0d04fb0a5526e8c2725
         Session encryption requires a persistence storage mode.: 3eddf0f34d597e2a54195bc5edcb745d
         'Session encryption:': c789dbb40f334b01a2694a7065ae74a5
         Set language, time zone, network, keyboard, and user accounts.: efdfff8586fe7dc20e3eef297d152259
@@ -22067,6 +22167,8 @@ checksums:
         The generated GRUB configuration requires GRUB 2.12 and cannot be loaded by the IA32 GRUB 2.06 core.: 9d9f3a931362e5356d0872f9ab43fdfa
         The installation plan changed. Review the disk and boot changes again.: 6313ddf5845d3f4a109fd6060f47a7f4
         The installation staging directory changed. No staging data was removed.: 174b8eed0d83e7582fbe2331279c05bf
+        ? The installer downloads boot packages after preparing the target disk. Keep the internet connection active until installation finishes. If a required download fails, disk changes cannot be undone.
+        : 4369e5fd769bb7c4b401e1105418373e
         The installer recovery directory is not private.: b07b6c33ef181173f2e7f4cc3ae22e2e
         The installer recovery mount does not match the selected NTFS partition.: 0133f3260a4286a90a678887e7632f4f
         The installer recovery mountpoint is not a directory.: f256a96a8cff964839200d5bbde949de
@@ -22097,11 +22199,15 @@ checksums:
         The selected ISO changed. Select it again.: f0905a00616d59fc1b3dba7408457baa
         The selected ISO has not been measured yet.: e21af3feeb74c3d38fc8708af871223e
         The selected data partition changed.: 0b5426e5e0b6918729602b897440950e
+        The selected monolithic dpkg snapshot does not match the merged package file lists.: b05d92b9b2996b266f3be76584a88424
+        The selected monolithic dpkg snapshot is hidden by a later module.: e5864ab39e6e87b4008d0715b852e7ab
         The selected partition changed before NTFS recovery.: a7321d7b27f5615063f6f0c215308a4c
         The selected partition must be unmounted.: f56cc30fe57896d13ed8d12311349f1c
         The shared ESP already contains EFI/minios. A new installation cannot replace that loader.: 2ef5f9987e940afa7aa5827ba4dc58e1
         The source already specifies a Live data location.: 6328b5c0317bc95fb196ea5b8287f8d4
         The source has no Live GRUB menu.: fad1c606e354fbccaca6e6ee113ddfe6
+        The source has unsupported Live kernel arguments.: 2e0a7c5865721e48f606645e587e3bcf
+        The source has unsupported Live kernel or initrd paths.: c2a0b41e245a0c027f6c746d5d29c98a
         The specified data PARTUUID does not uniquely identify a supported partition on this disk.: e11cc1f2db6beb0581f63317fc21c57f
         ? The system and applications are stored in compressed modules and take up less disk space. Settings, additionally installed applications, and files are saved separately from the modules, in sessions. You can create sessions for different tasks, including encrypted sessions, and select them at boot.
         : 5856440fd67541c03862ab0339df2a20
@@ -22146,6 +22252,8 @@ checksums:
         Use running medium: 1254035a1590291e76accbb68b304711
         Using the native kernel toolchain already present on the live system.: 50842b67ef468004f4c79bb18f288b18
         Validated format-1 kernel {version} before disk modification.: 77d45b9e83d9a1c47bdbb88982600967
+        ? Windows has saved its session on {partition}. MiniOS cannot write to this partition without risking your data. Start Windows, save your work, then hold Shift while choosing Shut down. Once the computer is off, start MiniOS again.
+        : 4e5709e40095c17f09b74f3596a920f9
         apt-mark is required to preserve the native initramfs provider.: 6b79e2985618fb4a03183f8b4a491fc6
         completely delete and replace an existing /minios: d4eff78f436cd82557f5f8567da7057e
         depmod is required for format-1 kernel integration.: 4f493f6e0df9f4713ba0cec852827c54
@@ -22264,6 +22372,7 @@ checksums:
         ? An interrupted EFI update may have left a previous MiniOS loader at {backup} on the EFI system partition. Do not start another update. Inspect EFI/minios and the backup and verify which installation each belongs to. If EFI/minios is missing and the backup is the correct loader, restore it to EFI/minios. If both exist, verify the matching installation before restoring or removing anything.
         : 49107eccbf920577b6fdf60f7b9e301b
         Another installer is using the selected NTFS partition.: ff1c35e455d6d776b80bd6c4ea65776b
+        Another process is using {partition}. Wait for it to finish, then retry.: 9e797e03e35bb74552cb6f76e9d28011
         Autenticação é necessária para executar o instalador MiniOS: 54700ffc3c628a47f2726dc19b511af8
         Autentikasi diperlukan untuk menjalankan MiniOS Installer: 5e85d0b008c175a441cc65bcd919f26e
         Authentication is required to run MiniOS Installer: 2ccc935d16cd694e8c7182d917068fd6
@@ -22274,24 +22383,33 @@ checksums:
         BIOS installation requires 512-byte logical sectors. Choose UEFI/GPT.: a6549505587a7f567b4aa57d97cfa27d
         ? Back up important data before continuing. This installation shrinks an existing filesystem and changes the partition table. If resizing fails or the installation is interrupted, data may be lost. Installing alongside another system also changes boot configuration, so boot repair may be required.
         : 3b09badff8aa78672b45cfc7d01b5115
+        'Boot package preflight failed before disk modification: {error}': 39023f79de24afd9e57909ede457a93f
         Boot setup started. Inspect the installation log before retrying; disk changes were not undone.: 5bd882fc19e45a8021c470a2b14d7780
         'Boot: add MiniOS to the firmware menu on {esp}; preserve EFI/BOOT and the existing default (Boot{first}).': 6200eaddf31818e1e823f5a97e2dc64a
         'Boot: append MiniOS to the existing GRUB menu on {part}; preserve its default, MBR and active partition.': fb9c2db3bbed95972170373bf472727a
+        'Bundle path is a symbolic link: {path}': f1d28273e20658e8779bb941f45e7c94
         Cannot allocate a unique label for Live boot.: b384235dc21e16667aef424c386e20c2
+        'Cannot combine monolithic dpkg snapshots from independent or unidentified modules: {module}': 35a88ce7ede5d6a7fd5bbc37f873cde1
         Cannot determine the identity of the NTFS directory.: e51e98d1adb25dd29c44c5bcacf1d522
         Cannot identify the disk containing the ISO. Use an ISO on a separate local disk.: 3b977759656ff79c58100ac042306069
         Cannot identify the existing UEFI boot order.: 70940fb970ebd2f8c717ccfaa1fe83bd
         Cannot identify the filesystem containing the GRUB configuration.: 1588d34eff31b4609df2701ea0f67caf
         Cannot identify the mounted boot filesystem.: 4fcb60677524a2090bf2ec305f8d4ff2
         Cannot inspect the existing UEFI boot entries.: 9fdc090e11eb571b8c2bac28f4c6f632
+        'Cannot materialize bundles through a symbolic link: {path}': cd13a32dcd06ce90131efa603e31569c
         'Cannot read registered kernel file list: {package}': f40632e16d3ae6cc8edbb0be0b0ae4c3
+        'Cannot resolve package payload path in the selected modules: {path}': d3650205ed011b29d85c3f3343d1e1c6
         Cannot uniquely identify an existing Linux BIOS GRUB installation.: a9b4799c08577d5c2396648253a4ad5a
         Cannot verify atomic replacement of minios on the selected filesystem.: c99b4fa3057865c80704b8065089cb92
         Cannot verify kernel APT marks and holds.: bd8244b8c18cb0da17b16e3549c497c5
+        Cannot verify package files for {package} in the selected monolithic dpkg snapshots.: 538b445e9a78cb80740731dc9b52f0cc
+        Cannot verify removal of {package} from the selected monolithic dpkg snapshots.: ae87e057140de92ea66090451b9dbbb6
+        'Cannot verify removal of {package}: {path} remains in the selected modules.': 1f66ae86ddd46b15e44aa38799dc3e40
         Cannot verify the existing BIOS GRUB configuration.: b453421402890a3e4d6faa38551bf6cf
         Cannot verify the existing GRUB embedding area.: 0261d0fcc4f7178c9494d6b43c7c22a2
         Cannot verify the published minios directory.: 412762fd8ee49a43ccaf3d3e7d1187d9
         Cannot verify the retained minios directory.: 2d65ae0c36ce985ff6a154f60696a0f1
+        Cannot verify the selected version of {package} in the monolithic dpkg snapshots.: 5e066fa10de3dd1b75059a187bbd1d51
         Changes already completed on the selected disk will not be rolled back. Canceling may leave the MiniOS installation incomplete.: 4b0d20c45be6db78c7634651b1dbe491
         Changes are saved directly on the MiniOS partition and remain available after restart.: 8be01d16375369ed639f292c8a948ebc
         Changes are saved in a fixed-size container; the selected amount of disk space is reserved for it.: 77e14921bc3cbaa23d573c9330bd3fb9
@@ -22302,6 +22420,9 @@ checksums:
         Changes made during this session will be lost after restart.: d530e171f4770b5adfbd83817e8769f7
         Changes will be saved directly on the MiniOS partition.: 54d3fe8d8b3292a1df12b7c729f5db81
         Check the complete configuration and planned disk changes before installation starts.: 80156f2455a34788abae9db9e7de2b2b
+        ? Checking how much space can be freed on {partition} for installation alongside another system. You can select another disk while this runs.
+        : 480d2032888b239df12ffa98abbce261
+        Checking the selected disk. The installation plan will appear here when the check finishes.: 4b811f47fb1dee5bbacc4ee956f34ba3
         Choose ISO…: 5e625848a436f05919fcf0867508055b
         Choose a MiniOS Live ISO: 15145962c50a52927fab37614165bec9
         Choose a regular ISO image.: 3f4744a2627b6fbcd32a46dd24d0a392
@@ -22340,7 +22461,10 @@ checksums:
         Create…: 46d1ca2e3df150d236f70d37515d7f0f
         Creates a partition in unallocated disk space. The review shows how MiniOS will be added to the boot menu.: 1b8d82dfb26e0b3b6c6a7a441abf807f
         Delete everything in {path}:/minios, including saved sessions, installed packages and user modules.: 313fa70ac86efd9e4c88c8ba4b1151a3
+        Directory installation requires a MiniOS image whose initrds support bootuuid. Select a newer MiniOS ISO.: eeeed26bbd43b4661af395c264fb327f
         Discard Changes: 4b0cf762c3ea866548fa781d2616752d
+        Download missing packages to the target disk (recommended): bdfea90859c9a85c54a2b8494d2fd6ef
+        Downloading boot packages to the target disk...: 8a78c225b183d5c1125871dac72a1991
         Downloading the mandatory native kernel toolchain before modifying the disk...: 19ac53fdd1fb577a89da3e4863e53c41
         DynBlk and VMDK session storage are unavailable while Secure Boot is enabled.: 81f0d9ad2fab70eb81cd9d0f6b7af0d1
         DynBlk compression is unavailable with LUKS encryption.: c77e4920d2d8181afe4b1246dba791a4
@@ -22396,6 +22520,7 @@ checksums:
         Instalar MiniOS: 991b1fb65628a40edbb529b4ed4945d6
         Install Live in /minios on an existing partition: 07c372c66c45932161dc454a7c203fa6
         Install MiniOS: c766375a4b06280024c2d1c0d89defbf
+        Install efibootmgr in the live system to check the UEFI boot entries.: ef00cde508a67d28343ed0a05d3e9678
         Install extlinux on the running system before preparing BIOS media from another ISO.: d7d4ab972b66cfc4b44dd128feeb6ed0
         Install this system permanently to your hard disk: 4a2c25723bfc00ab9d6ea76a0325dc83
         Installa MiniOS: 5483c8d14953df21fba48b1c4d38e2a9
@@ -22405,7 +22530,10 @@ checksums:
         'Insufficient space for transactional publication on {esp}: need {need} bytes, have {free}.': 79f2fb9e153c148ad2e9fd1db65adb94
         Invalid BIOS boot image size.: 3ea659d1b02e7c7385f76e4c510d7139
         Invalid Live filesystem label.: 04de3a9b105208e0bea50f443dbd49ba
+        'Invalid dpkg database directory in the selected modules: {path}': 700113326e4734ffb3c59fa2bb3446ed
         Invalid installation directory.: 8461efaba07a96140f33e7e94b1a5a54
+        'Invalid package file list in the selected modules: {path}': fc959554af3daa8a72b957cc1d3cd718
+        Invalid package identity in legacy dpkg status.: 121c7d43539f1e36e70de575de62c003
         'Kernel APT mark/hold mismatch: {package}': 74d6747bf9eecb0360a1928eabfe3667
         Kernel package registration left an inconsistent dpkg database.: 475f759d44fe412a6a644a4adbcfba5d
         'Kernel package registration verification failed: {command}': 22e2ca99c52e88f8b897040a6c769d31
@@ -22420,7 +22548,9 @@ checksums:
         Mapped partition layouts cannot be resized safely: 5bfcca4b2c8eb3d66cf3f2a624ba997e
         MiB (classic installation only): ea553f2f37c4ad564cbb5ddd82098542
         MiniOS Installer: 31b5be7c99c8cc36568b4aa251c039c7
+        MiniOS cannot safely write to {partition}. Choose another partition or check this one for errors in Windows.: 4af0720792ace7b5bd44027007601b80
         MiniOS installieren: befc12edf9e37116c46e0b69ba436f02
+        MiniOS source directory not found.: f5470d34ed4f72ef06034a4e7695b310
         Modular installation: 32b23ee75b8ec26ec0dd085f087aeeb2
         ? 'Modular live system: keeps MiniOS modules and can save changes between reboots. Designed for portable installations, especially on USB drives.'
         : e461bc69c0a2defd5afacb394a08b626
@@ -22428,10 +22558,14 @@ checksums:
         NTFS is hibernated, encrypted, unclean, or not safe to resize.: 4630e568cb87fd07ad9191de98e07fd4
         NTFS is missing minios and has unverified replacement staging. No data was changed; inspect it manually.: ccbc5679f59b6f0faed638f2334c3293
         Native UEFI install requires the verified EFI chain and GRUB configuration tools.: c2de03fff7b9257c7f157085e77d384c
+        Native installation from fragmented package modules requires the minios-dpkg-state package (12.0.0 or newer).: 1e8512f40e53c83c538d9e9eaab0b8f7
         Native session storage needs a POSIX filesystem.: a9b34e13827467ba54cdcb9f326a5bb8
         Nested partition layouts cannot be resized safely: 370cd8545b0746486ec36263c18eeb15
+        No dpkg database in the selected modules.: f305db5a1b85886165b6b963c6b014f5
         No installation disks were found.: 53e42a797940c68bb71303c716fd6c34
+        No live APT indexes. Dependencies will be resolved on the target disk.: 288b8876f92119d39db7dc82225bcff7
         No partition is available to resize: 0453f9b4c6dc9e37d107ec84e74eb71b
+        No regular dpkg status file in the selected modules.: c1c9cf5f0dd588ac34de3940293a2bff
         No supported Live kernel entries were found.: 09dba1862ff1d78960a95a5a44c4b8b6
         No verified path to preserve the existing BIOS loader. Select another disk or boot under UEFI.: bca5316e431995a5f8247fefabef4928
         None: 6adf97f83acf6453d4a6a4b1070f3754
@@ -22439,6 +22573,7 @@ checksums:
         Offline UEFI fallback is supported only with a newly created EFI system partition.: ed6bfe3dd80c0147881edbb1d8be4856
         'Offline bootloader fallback will be used. Missing optional packages: {packages}': cc7079297421756a75ac0211a6db362b
         On first boot you create a LUKS password; later boots require it to access saved changes.: 4aa18278518a1e85439b095230a3cae3
+        Package download failed. Continuing with the offline bootloader.: e65494f10f600c348408ead33b1e1a6a
         Partition layout does not match the installation plan.: 2c687a1f60a5849ca1bdeab62ed2c2d8
         Partition or filesystem changes may already be present. The new boot entry was not activated.: 0f04ddb7d089277bfb142de196bfb57f
         ? Recommended for a regular installation. Administration requires your password, SSH allows password login for users but blocks root login, and XRDP is limited to local or tunneled connections.
@@ -22453,6 +22588,8 @@ checksums:
         'Remote access services: {services}': 6407e6a92f4a0e1db073a1bd10526226
         'Remote access services: none enabled': 02482b2e12d48c349c809ee0a597184b
         Replace directory and install: adb111a63b491077e46c617b1dc8e758
+        Required boot packages cannot be downloaded. Check the internet connection and APT availability.: 28998c80ae661ce3cfb759843a02524d
+        'Required boot packages could not be downloaded to the target disk: {error}': 711d9016e66bfaed921623989d5f78c2
         Reset staged changes: ca9fe46b0f1e0d5a679f9dbcddd7d69e
         Resize…: 22a387ffa2f8691b03c2d93bb54c9058
         Reused EFI system partition does not have enough free space for transactional publication.: 61d87b1f140e1fe6208c98d97d0e9c1c
@@ -22465,6 +22602,7 @@ checksums:
         Se requiere autenticación para ejecutar el instalador de MiniOS: fd2afea63bd73d0417f6de3b8602f8a6
         Select MiniOS modules, disk layout, and how live-system changes should be stored.: 9fac1da513a485e16741ac6c234d3ac4
         Select a direct data partition for Live directory installation.: 5a2ad044950401cb9cb34f4f917b59be
+        Selected modules mix monolithic and fragmented dpkg status.: ba227078c3feb0d04fb0a5526e8c2725
         Session encryption requires a persistence storage mode.: 3eddf0f34d597e2a54195bc5edcb745d
         'Session encryption:': c789dbb40f334b01a2694a7065ae74a5
         Set language, time zone, network, keyboard, and user accounts.: efdfff8586fe7dc20e3eef297d152259
@@ -22509,6 +22647,8 @@ checksums:
         The generated GRUB configuration requires GRUB 2.12 and cannot be loaded by the IA32 GRUB 2.06 core.: 9d9f3a931362e5356d0872f9ab43fdfa
         The installation plan changed. Review the disk and boot changes again.: 6313ddf5845d3f4a109fd6060f47a7f4
         The installation staging directory changed. No staging data was removed.: 174b8eed0d83e7582fbe2331279c05bf
+        ? The installer downloads boot packages after preparing the target disk. Keep the internet connection active until installation finishes. If a required download fails, disk changes cannot be undone.
+        : 4369e5fd769bb7c4b401e1105418373e
         The installer recovery directory is not private.: b07b6c33ef181173f2e7f4cc3ae22e2e
         The installer recovery mount does not match the selected NTFS partition.: 0133f3260a4286a90a678887e7632f4f
         The installer recovery mountpoint is not a directory.: f256a96a8cff964839200d5bbde949de
@@ -22539,11 +22679,15 @@ checksums:
         The selected ISO changed. Select it again.: f0905a00616d59fc1b3dba7408457baa
         The selected ISO has not been measured yet.: e21af3feeb74c3d38fc8708af871223e
         The selected data partition changed.: 0b5426e5e0b6918729602b897440950e
+        The selected monolithic dpkg snapshot does not match the merged package file lists.: b05d92b9b2996b266f3be76584a88424
+        The selected monolithic dpkg snapshot is hidden by a later module.: e5864ab39e6e87b4008d0715b852e7ab
         The selected partition changed before NTFS recovery.: a7321d7b27f5615063f6f0c215308a4c
         The selected partition must be unmounted.: f56cc30fe57896d13ed8d12311349f1c
         The shared ESP already contains EFI/minios. A new installation cannot replace that loader.: 2ef5f9987e940afa7aa5827ba4dc58e1
         The source already specifies a Live data location.: 6328b5c0317bc95fb196ea5b8287f8d4
         The source has no Live GRUB menu.: fad1c606e354fbccaca6e6ee113ddfe6
+        The source has unsupported Live kernel arguments.: 2e0a7c5865721e48f606645e587e3bcf
+        The source has unsupported Live kernel or initrd paths.: c2a0b41e245a0c027f6c746d5d29c98a
         The specified data PARTUUID does not uniquely identify a supported partition on this disk.: e11cc1f2db6beb0581f63317fc21c57f
         ? The system and applications are stored in compressed modules and take up less disk space. Settings, additionally installed applications, and files are saved separately from the modules, in sessions. You can create sessions for different tasks, including encrypted sessions, and select them at boot.
         : 5856440fd67541c03862ab0339df2a20
@@ -22588,6 +22732,8 @@ checksums:
         Use running medium: 1254035a1590291e76accbb68b304711
         Using the native kernel toolchain already present on the live system.: 50842b67ef468004f4c79bb18f288b18
         Validated format-1 kernel {version} before disk modification.: 77d45b9e83d9a1c47bdbb88982600967
+        ? Windows has saved its session on {partition}. MiniOS cannot write to this partition without risking your data. Start Windows, save your work, then hold Shift while choosing Shut down. Once the computer is off, start MiniOS again.
+        : 4e5709e40095c17f09b74f3596a920f9
         apt-mark is required to preserve the native initramfs provider.: 6b79e2985618fb4a03183f8b4a491fc6
         completely delete and replace an existing /minios: d4eff78f436cd82557f5f8567da7057e
         depmod is required for format-1 kernel integration.: 4f493f6e0df9f4713ba0cec852827c54
@@ -22706,6 +22852,7 @@ checksums:
         ? An interrupted EFI update may have left a previous MiniOS loader at {backup} on the EFI system partition. Do not start another update. Inspect EFI/minios and the backup and verify which installation each belongs to. If EFI/minios is missing and the backup is the correct loader, restore it to EFI/minios. If both exist, verify the matching installation before restoring or removing anything.
         : 49107eccbf920577b6fdf60f7b9e301b
         Another installer is using the selected NTFS partition.: ff1c35e455d6d776b80bd6c4ea65776b
+        Another process is using {partition}. Wait for it to finish, then retry.: 9e797e03e35bb74552cb6f76e9d28011
         Autenticação é necessária para executar o instalador MiniOS: 54700ffc3c628a47f2726dc19b511af8
         Autentikasi diperlukan untuk menjalankan MiniOS Installer: 5e85d0b008c175a441cc65bcd919f26e
         Authentication is required to run MiniOS Installer: 2ccc935d16cd694e8c7182d917068fd6
@@ -22716,24 +22863,33 @@ checksums:
         BIOS installation requires 512-byte logical sectors. Choose UEFI/GPT.: a6549505587a7f567b4aa57d97cfa27d
         ? Back up important data before continuing. This installation shrinks an existing filesystem and changes the partition table. If resizing fails or the installation is interrupted, data may be lost. Installing alongside another system also changes boot configuration, so boot repair may be required.
         : 3b09badff8aa78672b45cfc7d01b5115
+        'Boot package preflight failed before disk modification: {error}': 39023f79de24afd9e57909ede457a93f
         Boot setup started. Inspect the installation log before retrying; disk changes were not undone.: 5bd882fc19e45a8021c470a2b14d7780
         'Boot: add MiniOS to the firmware menu on {esp}; preserve EFI/BOOT and the existing default (Boot{first}).': 6200eaddf31818e1e823f5a97e2dc64a
         'Boot: append MiniOS to the existing GRUB menu on {part}; preserve its default, MBR and active partition.': fb9c2db3bbed95972170373bf472727a
+        'Bundle path is a symbolic link: {path}': f1d28273e20658e8779bb941f45e7c94
         Cannot allocate a unique label for Live boot.: b384235dc21e16667aef424c386e20c2
+        'Cannot combine monolithic dpkg snapshots from independent or unidentified modules: {module}': 35a88ce7ede5d6a7fd5bbc37f873cde1
         Cannot determine the identity of the NTFS directory.: e51e98d1adb25dd29c44c5bcacf1d522
         Cannot identify the disk containing the ISO. Use an ISO on a separate local disk.: 3b977759656ff79c58100ac042306069
         Cannot identify the existing UEFI boot order.: 70940fb970ebd2f8c717ccfaa1fe83bd
         Cannot identify the filesystem containing the GRUB configuration.: 1588d34eff31b4609df2701ea0f67caf
         Cannot identify the mounted boot filesystem.: 4fcb60677524a2090bf2ec305f8d4ff2
         Cannot inspect the existing UEFI boot entries.: 9fdc090e11eb571b8c2bac28f4c6f632
+        'Cannot materialize bundles through a symbolic link: {path}': cd13a32dcd06ce90131efa603e31569c
         'Cannot read registered kernel file list: {package}': f40632e16d3ae6cc8edbb0be0b0ae4c3
+        'Cannot resolve package payload path in the selected modules: {path}': d3650205ed011b29d85c3f3343d1e1c6
         Cannot uniquely identify an existing Linux BIOS GRUB installation.: a9b4799c08577d5c2396648253a4ad5a
         Cannot verify atomic replacement of minios on the selected filesystem.: c99b4fa3057865c80704b8065089cb92
         Cannot verify kernel APT marks and holds.: bd8244b8c18cb0da17b16e3549c497c5
+        Cannot verify package files for {package} in the selected monolithic dpkg snapshots.: 538b445e9a78cb80740731dc9b52f0cc
+        Cannot verify removal of {package} from the selected monolithic dpkg snapshots.: ae87e057140de92ea66090451b9dbbb6
+        'Cannot verify removal of {package}: {path} remains in the selected modules.': 1f66ae86ddd46b15e44aa38799dc3e40
         Cannot verify the existing BIOS GRUB configuration.: b453421402890a3e4d6faa38551bf6cf
         Cannot verify the existing GRUB embedding area.: 0261d0fcc4f7178c9494d6b43c7c22a2
         Cannot verify the published minios directory.: 412762fd8ee49a43ccaf3d3e7d1187d9
         Cannot verify the retained minios directory.: 2d65ae0c36ce985ff6a154f60696a0f1
+        Cannot verify the selected version of {package} in the monolithic dpkg snapshots.: 5e066fa10de3dd1b75059a187bbd1d51
         Changes already completed on the selected disk will not be rolled back. Canceling may leave the MiniOS installation incomplete.: 4b0d20c45be6db78c7634651b1dbe491
         Changes are saved directly on the MiniOS partition and remain available after restart.: 8be01d16375369ed639f292c8a948ebc
         Changes are saved in a fixed-size container; the selected amount of disk space is reserved for it.: 77e14921bc3cbaa23d573c9330bd3fb9
@@ -22744,6 +22900,9 @@ checksums:
         Changes made during this session will be lost after restart.: d530e171f4770b5adfbd83817e8769f7
         Changes will be saved directly on the MiniOS partition.: 54d3fe8d8b3292a1df12b7c729f5db81
         Check the complete configuration and planned disk changes before installation starts.: 80156f2455a34788abae9db9e7de2b2b
+        ? Checking how much space can be freed on {partition} for installation alongside another system. You can select another disk while this runs.
+        : 480d2032888b239df12ffa98abbce261
+        Checking the selected disk. The installation plan will appear here when the check finishes.: 4b811f47fb1dee5bbacc4ee956f34ba3
         Choose ISO…: 5e625848a436f05919fcf0867508055b
         Choose a MiniOS Live ISO: 15145962c50a52927fab37614165bec9
         Choose a regular ISO image.: 3f4744a2627b6fbcd32a46dd24d0a392
@@ -22782,7 +22941,10 @@ checksums:
         Create…: 46d1ca2e3df150d236f70d37515d7f0f
         Creates a partition in unallocated disk space. The review shows how MiniOS will be added to the boot menu.: 1b8d82dfb26e0b3b6c6a7a441abf807f
         Delete everything in {path}:/minios, including saved sessions, installed packages and user modules.: 313fa70ac86efd9e4c88c8ba4b1151a3
+        Directory installation requires a MiniOS image whose initrds support bootuuid. Select a newer MiniOS ISO.: eeeed26bbd43b4661af395c264fb327f
         Discard Changes: 4b0cf762c3ea866548fa781d2616752d
+        Download missing packages to the target disk (recommended): bdfea90859c9a85c54a2b8494d2fd6ef
+        Downloading boot packages to the target disk...: 8a78c225b183d5c1125871dac72a1991
         Downloading the mandatory native kernel toolchain before modifying the disk...: 19ac53fdd1fb577a89da3e4863e53c41
         DynBlk and VMDK session storage are unavailable while Secure Boot is enabled.: 81f0d9ad2fab70eb81cd9d0f6b7af0d1
         DynBlk compression is unavailable with LUKS encryption.: c77e4920d2d8181afe4b1246dba791a4
@@ -22838,6 +23000,7 @@ checksums:
         Instalar MiniOS: 991b1fb65628a40edbb529b4ed4945d6
         Install Live in /minios on an existing partition: 07c372c66c45932161dc454a7c203fa6
         Install MiniOS: c766375a4b06280024c2d1c0d89defbf
+        Install efibootmgr in the live system to check the UEFI boot entries.: ef00cde508a67d28343ed0a05d3e9678
         Install extlinux on the running system before preparing BIOS media from another ISO.: d7d4ab972b66cfc4b44dd128feeb6ed0
         Install this system permanently to your hard disk: 4a2c25723bfc00ab9d6ea76a0325dc83
         Installa MiniOS: 5483c8d14953df21fba48b1c4d38e2a9
@@ -22847,7 +23010,10 @@ checksums:
         'Insufficient space for transactional publication on {esp}: need {need} bytes, have {free}.': 79f2fb9e153c148ad2e9fd1db65adb94
         Invalid BIOS boot image size.: 3ea659d1b02e7c7385f76e4c510d7139
         Invalid Live filesystem label.: 04de3a9b105208e0bea50f443dbd49ba
+        'Invalid dpkg database directory in the selected modules: {path}': 700113326e4734ffb3c59fa2bb3446ed
         Invalid installation directory.: 8461efaba07a96140f33e7e94b1a5a54
+        'Invalid package file list in the selected modules: {path}': fc959554af3daa8a72b957cc1d3cd718
+        Invalid package identity in legacy dpkg status.: 121c7d43539f1e36e70de575de62c003
         'Kernel APT mark/hold mismatch: {package}': 74d6747bf9eecb0360a1928eabfe3667
         Kernel package registration left an inconsistent dpkg database.: 475f759d44fe412a6a644a4adbcfba5d
         'Kernel package registration verification failed: {command}': 22e2ca99c52e88f8b897040a6c769d31
@@ -22862,7 +23028,9 @@ checksums:
         Mapped partition layouts cannot be resized safely: 5bfcca4b2c8eb3d66cf3f2a624ba997e
         MiB (classic installation only): ea553f2f37c4ad564cbb5ddd82098542
         MiniOS Installer: 31b5be7c99c8cc36568b4aa251c039c7
+        MiniOS cannot safely write to {partition}. Choose another partition or check this one for errors in Windows.: 4af0720792ace7b5bd44027007601b80
         MiniOS installieren: befc12edf9e37116c46e0b69ba436f02
+        MiniOS source directory not found.: f5470d34ed4f72ef06034a4e7695b310
         Modular installation: 32b23ee75b8ec26ec0dd085f087aeeb2
         ? 'Modular live system: keeps MiniOS modules and can save changes between reboots. Designed for portable installations, especially on USB drives.'
         : e461bc69c0a2defd5afacb394a08b626
@@ -22870,10 +23038,14 @@ checksums:
         NTFS is hibernated, encrypted, unclean, or not safe to resize.: 4630e568cb87fd07ad9191de98e07fd4
         NTFS is missing minios and has unverified replacement staging. No data was changed; inspect it manually.: ccbc5679f59b6f0faed638f2334c3293
         Native UEFI install requires the verified EFI chain and GRUB configuration tools.: c2de03fff7b9257c7f157085e77d384c
+        Native installation from fragmented package modules requires the minios-dpkg-state package (12.0.0 or newer).: 1e8512f40e53c83c538d9e9eaab0b8f7
         Native session storage needs a POSIX filesystem.: a9b34e13827467ba54cdcb9f326a5bb8
         Nested partition layouts cannot be resized safely: 370cd8545b0746486ec36263c18eeb15
+        No dpkg database in the selected modules.: f305db5a1b85886165b6b963c6b014f5
         No installation disks were found.: 53e42a797940c68bb71303c716fd6c34
+        No live APT indexes. Dependencies will be resolved on the target disk.: 288b8876f92119d39db7dc82225bcff7
         No partition is available to resize: 0453f9b4c6dc9e37d107ec84e74eb71b
+        No regular dpkg status file in the selected modules.: c1c9cf5f0dd588ac34de3940293a2bff
         No supported Live kernel entries were found.: 09dba1862ff1d78960a95a5a44c4b8b6
         No verified path to preserve the existing BIOS loader. Select another disk or boot under UEFI.: bca5316e431995a5f8247fefabef4928
         None: 6adf97f83acf6453d4a6a4b1070f3754
@@ -22881,6 +23053,7 @@ checksums:
         Offline UEFI fallback is supported only with a newly created EFI system partition.: ed6bfe3dd80c0147881edbb1d8be4856
         'Offline bootloader fallback will be used. Missing optional packages: {packages}': cc7079297421756a75ac0211a6db362b
         On first boot you create a LUKS password; later boots require it to access saved changes.: 4aa18278518a1e85439b095230a3cae3
+        Package download failed. Continuing with the offline bootloader.: e65494f10f600c348408ead33b1e1a6a
         Partition layout does not match the installation plan.: 2c687a1f60a5849ca1bdeab62ed2c2d8
         Partition or filesystem changes may already be present. The new boot entry was not activated.: 0f04ddb7d089277bfb142de196bfb57f
         ? Recommended for a regular installation. Administration requires your password, SSH allows password login for users but blocks root login, and XRDP is limited to local or tunneled connections.
@@ -22895,6 +23068,8 @@ checksums:
         'Remote access services: {services}': 6407e6a92f4a0e1db073a1bd10526226
         'Remote access services: none enabled': 02482b2e12d48c349c809ee0a597184b
         Replace directory and install: adb111a63b491077e46c617b1dc8e758
+        Required boot packages cannot be downloaded. Check the internet connection and APT availability.: 28998c80ae661ce3cfb759843a02524d
+        'Required boot packages could not be downloaded to the target disk: {error}': 711d9016e66bfaed921623989d5f78c2
         Reset staged changes: ca9fe46b0f1e0d5a679f9dbcddd7d69e
         Resize…: 22a387ffa2f8691b03c2d93bb54c9058
         Reused EFI system partition does not have enough free space for transactional publication.: 61d87b1f140e1fe6208c98d97d0e9c1c
@@ -22907,6 +23082,7 @@ checksums:
         Se requiere autenticación para ejecutar el instalador de MiniOS: fd2afea63bd73d0417f6de3b8602f8a6
         Select MiniOS modules, disk layout, and how live-system changes should be stored.: 9fac1da513a485e16741ac6c234d3ac4
         Select a direct data partition for Live directory installation.: 5a2ad044950401cb9cb34f4f917b59be
+        Selected modules mix monolithic and fragmented dpkg status.: ba227078c3feb0d04fb0a5526e8c2725
         Session encryption requires a persistence storage mode.: 3eddf0f34d597e2a54195bc5edcb745d
         'Session encryption:': c789dbb40f334b01a2694a7065ae74a5
         Set language, time zone, network, keyboard, and user accounts.: efdfff8586fe7dc20e3eef297d152259
@@ -22951,6 +23127,8 @@ checksums:
         The generated GRUB configuration requires GRUB 2.12 and cannot be loaded by the IA32 GRUB 2.06 core.: 9d9f3a931362e5356d0872f9ab43fdfa
         The installation plan changed. Review the disk and boot changes again.: 6313ddf5845d3f4a109fd6060f47a7f4
         The installation staging directory changed. No staging data was removed.: 174b8eed0d83e7582fbe2331279c05bf
+        ? The installer downloads boot packages after preparing the target disk. Keep the internet connection active until installation finishes. If a required download fails, disk changes cannot be undone.
+        : 4369e5fd769bb7c4b401e1105418373e
         The installer recovery directory is not private.: b07b6c33ef181173f2e7f4cc3ae22e2e
         The installer recovery mount does not match the selected NTFS partition.: 0133f3260a4286a90a678887e7632f4f
         The installer recovery mountpoint is not a directory.: f256a96a8cff964839200d5bbde949de
@@ -22981,11 +23159,15 @@ checksums:
         The selected ISO changed. Select it again.: f0905a00616d59fc1b3dba7408457baa
         The selected ISO has not been measured yet.: e21af3feeb74c3d38fc8708af871223e
         The selected data partition changed.: 0b5426e5e0b6918729602b897440950e
+        The selected monolithic dpkg snapshot does not match the merged package file lists.: b05d92b9b2996b266f3be76584a88424
+        The selected monolithic dpkg snapshot is hidden by a later module.: e5864ab39e6e87b4008d0715b852e7ab
         The selected partition changed before NTFS recovery.: a7321d7b27f5615063f6f0c215308a4c
         The selected partition must be unmounted.: f56cc30fe57896d13ed8d12311349f1c
         The shared ESP already contains EFI/minios. A new installation cannot replace that loader.: 2ef5f9987e940afa7aa5827ba4dc58e1
         The source already specifies a Live data location.: 6328b5c0317bc95fb196ea5b8287f8d4
         The source has no Live GRUB menu.: fad1c606e354fbccaca6e6ee113ddfe6
+        The source has unsupported Live kernel arguments.: 2e0a7c5865721e48f606645e587e3bcf
+        The source has unsupported Live kernel or initrd paths.: c2a0b41e245a0c027f6c746d5d29c98a
         The specified data PARTUUID does not uniquely identify a supported partition on this disk.: e11cc1f2db6beb0581f63317fc21c57f
         ? The system and applications are stored in compressed modules and take up less disk space. Settings, additionally installed applications, and files are saved separately from the modules, in sessions. You can create sessions for different tasks, including encrypted sessions, and select them at boot.
         : 5856440fd67541c03862ab0339df2a20
@@ -23030,6 +23212,8 @@ checksums:
         Use running medium: 1254035a1590291e76accbb68b304711
         Using the native kernel toolchain already present on the live system.: 50842b67ef468004f4c79bb18f288b18
         Validated format-1 kernel {version} before disk modification.: 77d45b9e83d9a1c47bdbb88982600967
+        ? Windows has saved its session on {partition}. MiniOS cannot write to this partition without risking your data. Start Windows, save your work, then hold Shift while choosing Shut down. Once the computer is off, start MiniOS again.
+        : 4e5709e40095c17f09b74f3596a920f9
         apt-mark is required to preserve the native initramfs provider.: 6b79e2985618fb4a03183f8b4a491fc6
         completely delete and replace an existing /minios: d4eff78f436cd82557f5f8567da7057e
         depmod is required for format-1 kernel integration.: 4f493f6e0df9f4713ba0cec852827c54
@@ -23148,6 +23332,7 @@ checksums:
         ? An interrupted EFI update may have left a previous MiniOS loader at {backup} on the EFI system partition. Do not start another update. Inspect EFI/minios and the backup and verify which installation each belongs to. If EFI/minios is missing and the backup is the correct loader, restore it to EFI/minios. If both exist, verify the matching installation before restoring or removing anything.
         : 49107eccbf920577b6fdf60f7b9e301b
         Another installer is using the selected NTFS partition.: ff1c35e455d6d776b80bd6c4ea65776b
+        Another process is using {partition}. Wait for it to finish, then retry.: 9e797e03e35bb74552cb6f76e9d28011
         Autenticação é necessária para executar o instalador MiniOS: 54700ffc3c628a47f2726dc19b511af8
         Autentikasi diperlukan untuk menjalankan MiniOS Installer: 5e85d0b008c175a441cc65bcd919f26e
         Authentication is required to run MiniOS Installer: 2ccc935d16cd694e8c7182d917068fd6
@@ -23158,24 +23343,33 @@ checksums:
         BIOS installation requires 512-byte logical sectors. Choose UEFI/GPT.: a6549505587a7f567b4aa57d97cfa27d
         ? Back up important data before continuing. This installation shrinks an existing filesystem and changes the partition table. If resizing fails or the installation is interrupted, data may be lost. Installing alongside another system also changes boot configuration, so boot repair may be required.
         : 3b09badff8aa78672b45cfc7d01b5115
+        'Boot package preflight failed before disk modification: {error}': 39023f79de24afd9e57909ede457a93f
         Boot setup started. Inspect the installation log before retrying; disk changes were not undone.: 5bd882fc19e45a8021c470a2b14d7780
         'Boot: add MiniOS to the firmware menu on {esp}; preserve EFI/BOOT and the existing default (Boot{first}).': 6200eaddf31818e1e823f5a97e2dc64a
         'Boot: append MiniOS to the existing GRUB menu on {part}; preserve its default, MBR and active partition.': fb9c2db3bbed95972170373bf472727a
+        'Bundle path is a symbolic link: {path}': f1d28273e20658e8779bb941f45e7c94
         Cannot allocate a unique label for Live boot.: b384235dc21e16667aef424c386e20c2
+        'Cannot combine monolithic dpkg snapshots from independent or unidentified modules: {module}': 35a88ce7ede5d6a7fd5bbc37f873cde1
         Cannot determine the identity of the NTFS directory.: e51e98d1adb25dd29c44c5bcacf1d522
         Cannot identify the disk containing the ISO. Use an ISO on a separate local disk.: 3b977759656ff79c58100ac042306069
         Cannot identify the existing UEFI boot order.: 70940fb970ebd2f8c717ccfaa1fe83bd
         Cannot identify the filesystem containing the GRUB configuration.: 1588d34eff31b4609df2701ea0f67caf
         Cannot identify the mounted boot filesystem.: 4fcb60677524a2090bf2ec305f8d4ff2
         Cannot inspect the existing UEFI boot entries.: 9fdc090e11eb571b8c2bac28f4c6f632
+        'Cannot materialize bundles through a symbolic link: {path}': cd13a32dcd06ce90131efa603e31569c
         'Cannot read registered kernel file list: {package}': f40632e16d3ae6cc8edbb0be0b0ae4c3
+        'Cannot resolve package payload path in the selected modules: {path}': d3650205ed011b29d85c3f3343d1e1c6
         Cannot uniquely identify an existing Linux BIOS GRUB installation.: a9b4799c08577d5c2396648253a4ad5a
         Cannot verify atomic replacement of minios on the selected filesystem.: c99b4fa3057865c80704b8065089cb92
         Cannot verify kernel APT marks and holds.: bd8244b8c18cb0da17b16e3549c497c5
+        Cannot verify package files for {package} in the selected monolithic dpkg snapshots.: 538b445e9a78cb80740731dc9b52f0cc
+        Cannot verify removal of {package} from the selected monolithic dpkg snapshots.: ae87e057140de92ea66090451b9dbbb6
+        'Cannot verify removal of {package}: {path} remains in the selected modules.': 1f66ae86ddd46b15e44aa38799dc3e40
         Cannot verify the existing BIOS GRUB configuration.: b453421402890a3e4d6faa38551bf6cf
         Cannot verify the existing GRUB embedding area.: 0261d0fcc4f7178c9494d6b43c7c22a2
         Cannot verify the published minios directory.: 412762fd8ee49a43ccaf3d3e7d1187d9
         Cannot verify the retained minios directory.: 2d65ae0c36ce985ff6a154f60696a0f1
+        Cannot verify the selected version of {package} in the monolithic dpkg snapshots.: 5e066fa10de3dd1b75059a187bbd1d51
         Changes already completed on the selected disk will not be rolled back. Canceling may leave the MiniOS installation incomplete.: 4b0d20c45be6db78c7634651b1dbe491
         Changes are saved directly on the MiniOS partition and remain available after restart.: 8be01d16375369ed639f292c8a948ebc
         Changes are saved in a fixed-size container; the selected amount of disk space is reserved for it.: 77e14921bc3cbaa23d573c9330bd3fb9
@@ -23186,6 +23380,9 @@ checksums:
         Changes made during this session will be lost after restart.: d530e171f4770b5adfbd83817e8769f7
         Changes will be saved directly on the MiniOS partition.: 54d3fe8d8b3292a1df12b7c729f5db81
         Check the complete configuration and planned disk changes before installation starts.: 80156f2455a34788abae9db9e7de2b2b
+        ? Checking how much space can be freed on {partition} for installation alongside another system. You can select another disk while this runs.
+        : 480d2032888b239df12ffa98abbce261
+        Checking the selected disk. The installation plan will appear here when the check finishes.: 4b811f47fb1dee5bbacc4ee956f34ba3
         Choose ISO…: 5e625848a436f05919fcf0867508055b
         Choose a MiniOS Live ISO: 15145962c50a52927fab37614165bec9
         Choose a regular ISO image.: 3f4744a2627b6fbcd32a46dd24d0a392
@@ -23224,7 +23421,10 @@ checksums:
         Create…: 46d1ca2e3df150d236f70d37515d7f0f
         Creates a partition in unallocated disk space. The review shows how MiniOS will be added to the boot menu.: 1b8d82dfb26e0b3b6c6a7a441abf807f
         Delete everything in {path}:/minios, including saved sessions, installed packages and user modules.: 313fa70ac86efd9e4c88c8ba4b1151a3
+        Directory installation requires a MiniOS image whose initrds support bootuuid. Select a newer MiniOS ISO.: eeeed26bbd43b4661af395c264fb327f
         Discard Changes: 4b0cf762c3ea866548fa781d2616752d
+        Download missing packages to the target disk (recommended): bdfea90859c9a85c54a2b8494d2fd6ef
+        Downloading boot packages to the target disk...: 8a78c225b183d5c1125871dac72a1991
         Downloading the mandatory native kernel toolchain before modifying the disk...: 19ac53fdd1fb577a89da3e4863e53c41
         DynBlk and VMDK session storage are unavailable while Secure Boot is enabled.: 81f0d9ad2fab70eb81cd9d0f6b7af0d1
         DynBlk compression is unavailable with LUKS encryption.: c77e4920d2d8181afe4b1246dba791a4
@@ -23280,6 +23480,7 @@ checksums:
         Instalar MiniOS: 991b1fb65628a40edbb529b4ed4945d6
         Install Live in /minios on an existing partition: 07c372c66c45932161dc454a7c203fa6
         Install MiniOS: c766375a4b06280024c2d1c0d89defbf
+        Install efibootmgr in the live system to check the UEFI boot entries.: ef00cde508a67d28343ed0a05d3e9678
         Install extlinux on the running system before preparing BIOS media from another ISO.: d7d4ab972b66cfc4b44dd128feeb6ed0
         Install this system permanently to your hard disk: 4a2c25723bfc00ab9d6ea76a0325dc83
         Installa MiniOS: 5483c8d14953df21fba48b1c4d38e2a9
@@ -23289,7 +23490,10 @@ checksums:
         'Insufficient space for transactional publication on {esp}: need {need} bytes, have {free}.': 79f2fb9e153c148ad2e9fd1db65adb94
         Invalid BIOS boot image size.: 3ea659d1b02e7c7385f76e4c510d7139
         Invalid Live filesystem label.: 04de3a9b105208e0bea50f443dbd49ba
+        'Invalid dpkg database directory in the selected modules: {path}': 700113326e4734ffb3c59fa2bb3446ed
         Invalid installation directory.: 8461efaba07a96140f33e7e94b1a5a54
+        'Invalid package file list in the selected modules: {path}': fc959554af3daa8a72b957cc1d3cd718
+        Invalid package identity in legacy dpkg status.: 121c7d43539f1e36e70de575de62c003
         'Kernel APT mark/hold mismatch: {package}': 74d6747bf9eecb0360a1928eabfe3667
         Kernel package registration left an inconsistent dpkg database.: 475f759d44fe412a6a644a4adbcfba5d
         'Kernel package registration verification failed: {command}': 22e2ca99c52e88f8b897040a6c769d31
@@ -23304,7 +23508,9 @@ checksums:
         Mapped partition layouts cannot be resized safely: 5bfcca4b2c8eb3d66cf3f2a624ba997e
         MiB (classic installation only): ea553f2f37c4ad564cbb5ddd82098542
         MiniOS Installer: 31b5be7c99c8cc36568b4aa251c039c7
+        MiniOS cannot safely write to {partition}. Choose another partition or check this one for errors in Windows.: 4af0720792ace7b5bd44027007601b80
         MiniOS installieren: befc12edf9e37116c46e0b69ba436f02
+        MiniOS source directory not found.: f5470d34ed4f72ef06034a4e7695b310
         Modular installation: 32b23ee75b8ec26ec0dd085f087aeeb2
         ? 'Modular live system: keeps MiniOS modules and can save changes between reboots. Designed for portable installations, especially on USB drives.'
         : e461bc69c0a2defd5afacb394a08b626
@@ -23312,10 +23518,14 @@ checksums:
         NTFS is hibernated, encrypted, unclean, or not safe to resize.: 4630e568cb87fd07ad9191de98e07fd4
         NTFS is missing minios and has unverified replacement staging. No data was changed; inspect it manually.: ccbc5679f59b6f0faed638f2334c3293
         Native UEFI install requires the verified EFI chain and GRUB configuration tools.: c2de03fff7b9257c7f157085e77d384c
+        Native installation from fragmented package modules requires the minios-dpkg-state package (12.0.0 or newer).: 1e8512f40e53c83c538d9e9eaab0b8f7
         Native session storage needs a POSIX filesystem.: a9b34e13827467ba54cdcb9f326a5bb8
         Nested partition layouts cannot be resized safely: 370cd8545b0746486ec36263c18eeb15
+        No dpkg database in the selected modules.: f305db5a1b85886165b6b963c6b014f5
         No installation disks were found.: 53e42a797940c68bb71303c716fd6c34
+        No live APT indexes. Dependencies will be resolved on the target disk.: 288b8876f92119d39db7dc82225bcff7
         No partition is available to resize: 0453f9b4c6dc9e37d107ec84e74eb71b
+        No regular dpkg status file in the selected modules.: c1c9cf5f0dd588ac34de3940293a2bff
         No supported Live kernel entries were found.: 09dba1862ff1d78960a95a5a44c4b8b6
         No verified path to preserve the existing BIOS loader. Select another disk or boot under UEFI.: bca5316e431995a5f8247fefabef4928
         None: 6adf97f83acf6453d4a6a4b1070f3754
@@ -23323,6 +23533,7 @@ checksums:
         Offline UEFI fallback is supported only with a newly created EFI system partition.: ed6bfe3dd80c0147881edbb1d8be4856
         'Offline bootloader fallback will be used. Missing optional packages: {packages}': cc7079297421756a75ac0211a6db362b
         On first boot you create a LUKS password; later boots require it to access saved changes.: 4aa18278518a1e85439b095230a3cae3
+        Package download failed. Continuing with the offline bootloader.: e65494f10f600c348408ead33b1e1a6a
         Partition layout does not match the installation plan.: 2c687a1f60a5849ca1bdeab62ed2c2d8
         Partition or filesystem changes may already be present. The new boot entry was not activated.: 0f04ddb7d089277bfb142de196bfb57f
         ? Recommended for a regular installation. Administration requires your password, SSH allows password login for users but blocks root login, and XRDP is limited to local or tunneled connections.
@@ -23337,6 +23548,8 @@ checksums:
         'Remote access services: {services}': 6407e6a92f4a0e1db073a1bd10526226
         'Remote access services: none enabled': 02482b2e12d48c349c809ee0a597184b
         Replace directory and install: adb111a63b491077e46c617b1dc8e758
+        Required boot packages cannot be downloaded. Check the internet connection and APT availability.: 28998c80ae661ce3cfb759843a02524d
+        'Required boot packages could not be downloaded to the target disk: {error}': 711d9016e66bfaed921623989d5f78c2
         Reset staged changes: ca9fe46b0f1e0d5a679f9dbcddd7d69e
         Resize…: 22a387ffa2f8691b03c2d93bb54c9058
         Reused EFI system partition does not have enough free space for transactional publication.: 61d87b1f140e1fe6208c98d97d0e9c1c
@@ -23349,6 +23562,7 @@ checksums:
         Se requiere autenticación para ejecutar el instalador de MiniOS: fd2afea63bd73d0417f6de3b8602f8a6
         Select MiniOS modules, disk layout, and how live-system changes should be stored.: 9fac1da513a485e16741ac6c234d3ac4
         Select a direct data partition for Live directory installation.: 5a2ad044950401cb9cb34f4f917b59be
+        Selected modules mix monolithic and fragmented dpkg status.: ba227078c3feb0d04fb0a5526e8c2725
         Session encryption requires a persistence storage mode.: 3eddf0f34d597e2a54195bc5edcb745d
         'Session encryption:': c789dbb40f334b01a2694a7065ae74a5
         Set language, time zone, network, keyboard, and user accounts.: efdfff8586fe7dc20e3eef297d152259
@@ -23393,6 +23607,8 @@ checksums:
         The generated GRUB configuration requires GRUB 2.12 and cannot be loaded by the IA32 GRUB 2.06 core.: 9d9f3a931362e5356d0872f9ab43fdfa
         The installation plan changed. Review the disk and boot changes again.: 6313ddf5845d3f4a109fd6060f47a7f4
         The installation staging directory changed. No staging data was removed.: 174b8eed0d83e7582fbe2331279c05bf
+        ? The installer downloads boot packages after preparing the target disk. Keep the internet connection active until installation finishes. If a required download fails, disk changes cannot be undone.
+        : 4369e5fd769bb7c4b401e1105418373e
         The installer recovery directory is not private.: b07b6c33ef181173f2e7f4cc3ae22e2e
         The installer recovery mount does not match the selected NTFS partition.: 0133f3260a4286a90a678887e7632f4f
         The installer recovery mountpoint is not a directory.: f256a96a8cff964839200d5bbde949de
@@ -23423,11 +23639,15 @@ checksums:
         The selected ISO changed. Select it again.: f0905a00616d59fc1b3dba7408457baa
         The selected ISO has not been measured yet.: e21af3feeb74c3d38fc8708af871223e
         The selected data partition changed.: 0b5426e5e0b6918729602b897440950e
+        The selected monolithic dpkg snapshot does not match the merged package file lists.: b05d92b9b2996b266f3be76584a88424
+        The selected monolithic dpkg snapshot is hidden by a later module.: e5864ab39e6e87b4008d0715b852e7ab
         The selected partition changed before NTFS recovery.: a7321d7b27f5615063f6f0c215308a4c
         The selected partition must be unmounted.: f56cc30fe57896d13ed8d12311349f1c
         The shared ESP already contains EFI/minios. A new installation cannot replace that loader.: 2ef5f9987e940afa7aa5827ba4dc58e1
         The source already specifies a Live data location.: 6328b5c0317bc95fb196ea5b8287f8d4
         The source has no Live GRUB menu.: fad1c606e354fbccaca6e6ee113ddfe6
+        The source has unsupported Live kernel arguments.: 2e0a7c5865721e48f606645e587e3bcf
+        The source has unsupported Live kernel or initrd paths.: c2a0b41e245a0c027f6c746d5d29c98a
         The specified data PARTUUID does not uniquely identify a supported partition on this disk.: e11cc1f2db6beb0581f63317fc21c57f
         ? The system and applications are stored in compressed modules and take up less disk space. Settings, additionally installed applications, and files are saved separately from the modules, in sessions. You can create sessions for different tasks, including encrypted sessions, and select them at boot.
         : 5856440fd67541c03862ab0339df2a20
@@ -23472,6 +23692,8 @@ checksums:
         Use running medium: 1254035a1590291e76accbb68b304711
         Using the native kernel toolchain already present on the live system.: 50842b67ef468004f4c79bb18f288b18
         Validated format-1 kernel {version} before disk modification.: 77d45b9e83d9a1c47bdbb88982600967
+        ? Windows has saved its session on {partition}. MiniOS cannot write to this partition without risking your data. Start Windows, save your work, then hold Shift while choosing Shut down. Once the computer is off, start MiniOS again.
+        : 4e5709e40095c17f09b74f3596a920f9
         apt-mark is required to preserve the native initramfs provider.: 6b79e2985618fb4a03183f8b4a491fc6
         completely delete and replace an existing /minios: d4eff78f436cd82557f5f8567da7057e
         depmod is required for format-1 kernel integration.: 4f493f6e0df9f4713ba0cec852827c54
@@ -23590,6 +23812,7 @@ checksums:
         ? An interrupted EFI update may have left a previous MiniOS loader at {backup} on the EFI system partition. Do not start another update. Inspect EFI/minios and the backup and verify which installation each belongs to. If EFI/minios is missing and the backup is the correct loader, restore it to EFI/minios. If both exist, verify the matching installation before restoring or removing anything.
         : 49107eccbf920577b6fdf60f7b9e301b
         Another installer is using the selected NTFS partition.: ff1c35e455d6d776b80bd6c4ea65776b
+        Another process is using {partition}. Wait for it to finish, then retry.: 9e797e03e35bb74552cb6f76e9d28011
         Autenticação é necessária para executar o instalador MiniOS: 54700ffc3c628a47f2726dc19b511af8
         Autentikasi diperlukan untuk menjalankan MiniOS Installer: 5e85d0b008c175a441cc65bcd919f26e
         Authentication is required to run MiniOS Installer: 2ccc935d16cd694e8c7182d917068fd6
@@ -23600,24 +23823,33 @@ checksums:
         BIOS installation requires 512-byte logical sectors. Choose UEFI/GPT.: a6549505587a7f567b4aa57d97cfa27d
         ? Back up important data before continuing. This installation shrinks an existing filesystem and changes the partition table. If resizing fails or the installation is interrupted, data may be lost. Installing alongside another system also changes boot configuration, so boot repair may be required.
         : 3b09badff8aa78672b45cfc7d01b5115
+        'Boot package preflight failed before disk modification: {error}': 39023f79de24afd9e57909ede457a93f
         Boot setup started. Inspect the installation log before retrying; disk changes were not undone.: 5bd882fc19e45a8021c470a2b14d7780
         'Boot: add MiniOS to the firmware menu on {esp}; preserve EFI/BOOT and the existing default (Boot{first}).': 6200eaddf31818e1e823f5a97e2dc64a
         'Boot: append MiniOS to the existing GRUB menu on {part}; preserve its default, MBR and active partition.': fb9c2db3bbed95972170373bf472727a
+        'Bundle path is a symbolic link: {path}': f1d28273e20658e8779bb941f45e7c94
         Cannot allocate a unique label for Live boot.: b384235dc21e16667aef424c386e20c2
+        'Cannot combine monolithic dpkg snapshots from independent or unidentified modules: {module}': 35a88ce7ede5d6a7fd5bbc37f873cde1
         Cannot determine the identity of the NTFS directory.: e51e98d1adb25dd29c44c5bcacf1d522
         Cannot identify the disk containing the ISO. Use an ISO on a separate local disk.: 3b977759656ff79c58100ac042306069
         Cannot identify the existing UEFI boot order.: 70940fb970ebd2f8c717ccfaa1fe83bd
         Cannot identify the filesystem containing the GRUB configuration.: 1588d34eff31b4609df2701ea0f67caf
         Cannot identify the mounted boot filesystem.: 4fcb60677524a2090bf2ec305f8d4ff2
         Cannot inspect the existing UEFI boot entries.: 9fdc090e11eb571b8c2bac28f4c6f632
+        'Cannot materialize bundles through a symbolic link: {path}': cd13a32dcd06ce90131efa603e31569c
         'Cannot read registered kernel file list: {package}': f40632e16d3ae6cc8edbb0be0b0ae4c3
+        'Cannot resolve package payload path in the selected modules: {path}': d3650205ed011b29d85c3f3343d1e1c6
         Cannot uniquely identify an existing Linux BIOS GRUB installation.: a9b4799c08577d5c2396648253a4ad5a
         Cannot verify atomic replacement of minios on the selected filesystem.: c99b4fa3057865c80704b8065089cb92
         Cannot verify kernel APT marks and holds.: bd8244b8c18cb0da17b16e3549c497c5
+        Cannot verify package files for {package} in the selected monolithic dpkg snapshots.: 538b445e9a78cb80740731dc9b52f0cc
+        Cannot verify removal of {package} from the selected monolithic dpkg snapshots.: ae87e057140de92ea66090451b9dbbb6
+        'Cannot verify removal of {package}: {path} remains in the selected modules.': 1f66ae86ddd46b15e44aa38799dc3e40
         Cannot verify the existing BIOS GRUB configuration.: b453421402890a3e4d6faa38551bf6cf
         Cannot verify the existing GRUB embedding area.: 0261d0fcc4f7178c9494d6b43c7c22a2
         Cannot verify the published minios directory.: 412762fd8ee49a43ccaf3d3e7d1187d9
         Cannot verify the retained minios directory.: 2d65ae0c36ce985ff6a154f60696a0f1
+        Cannot verify the selected version of {package} in the monolithic dpkg snapshots.: 5e066fa10de3dd1b75059a187bbd1d51
         Changes already completed on the selected disk will not be rolled back. Canceling may leave the MiniOS installation incomplete.: 4b0d20c45be6db78c7634651b1dbe491
         Changes are saved directly on the MiniOS partition and remain available after restart.: 8be01d16375369ed639f292c8a948ebc
         Changes are saved in a fixed-size container; the selected amount of disk space is reserved for it.: 77e14921bc3cbaa23d573c9330bd3fb9
@@ -23628,6 +23860,9 @@ checksums:
         Changes made during this session will be lost after restart.: d530e171f4770b5adfbd83817e8769f7
         Changes will be saved directly on the MiniOS partition.: 54d3fe8d8b3292a1df12b7c729f5db81
         Check the complete configuration and planned disk changes before installation starts.: 80156f2455a34788abae9db9e7de2b2b
+        ? Checking how much space can be freed on {partition} for installation alongside another system. You can select another disk while this runs.
+        : 480d2032888b239df12ffa98abbce261
+        Checking the selected disk. The installation plan will appear here when the check finishes.: 4b811f47fb1dee5bbacc4ee956f34ba3
         Choose ISO…: 5e625848a436f05919fcf0867508055b
         Choose a MiniOS Live ISO: 15145962c50a52927fab37614165bec9
         Choose a regular ISO image.: 3f4744a2627b6fbcd32a46dd24d0a392
@@ -23666,7 +23901,10 @@ checksums:
         Create…: 46d1ca2e3df150d236f70d37515d7f0f
         Creates a partition in unallocated disk space. The review shows how MiniOS will be added to the boot menu.: 1b8d82dfb26e0b3b6c6a7a441abf807f
         Delete everything in {path}:/minios, including saved sessions, installed packages and user modules.: 313fa70ac86efd9e4c88c8ba4b1151a3
+        Directory installation requires a MiniOS image whose initrds support bootuuid. Select a newer MiniOS ISO.: eeeed26bbd43b4661af395c264fb327f
         Discard Changes: 4b0cf762c3ea866548fa781d2616752d
+        Download missing packages to the target disk (recommended): bdfea90859c9a85c54a2b8494d2fd6ef
+        Downloading boot packages to the target disk...: 8a78c225b183d5c1125871dac72a1991
         Downloading the mandatory native kernel toolchain before modifying the disk...: 19ac53fdd1fb577a89da3e4863e53c41
         DynBlk and VMDK session storage are unavailable while Secure Boot is enabled.: 81f0d9ad2fab70eb81cd9d0f6b7af0d1
         DynBlk compression is unavailable with LUKS encryption.: c77e4920d2d8181afe4b1246dba791a4
@@ -23722,6 +23960,7 @@ checksums:
         Instalar MiniOS: 991b1fb65628a40edbb529b4ed4945d6
         Install Live in /minios on an existing partition: 07c372c66c45932161dc454a7c203fa6
         Install MiniOS: c766375a4b06280024c2d1c0d89defbf
+        Install efibootmgr in the live system to check the UEFI boot entries.: ef00cde508a67d28343ed0a05d3e9678
         Install extlinux on the running system before preparing BIOS media from another ISO.: d7d4ab972b66cfc4b44dd128feeb6ed0
         Install this system permanently to your hard disk: 4a2c25723bfc00ab9d6ea76a0325dc83
         Installa MiniOS: 5483c8d14953df21fba48b1c4d38e2a9
@@ -23731,7 +23970,10 @@ checksums:
         'Insufficient space for transactional publication on {esp}: need {need} bytes, have {free}.': 79f2fb9e153c148ad2e9fd1db65adb94
         Invalid BIOS boot image size.: 3ea659d1b02e7c7385f76e4c510d7139
         Invalid Live filesystem label.: 04de3a9b105208e0bea50f443dbd49ba
+        'Invalid dpkg database directory in the selected modules: {path}': 700113326e4734ffb3c59fa2bb3446ed
         Invalid installation directory.: 8461efaba07a96140f33e7e94b1a5a54
+        'Invalid package file list in the selected modules: {path}': fc959554af3daa8a72b957cc1d3cd718
+        Invalid package identity in legacy dpkg status.: 121c7d43539f1e36e70de575de62c003
         'Kernel APT mark/hold mismatch: {package}': 74d6747bf9eecb0360a1928eabfe3667
         Kernel package registration left an inconsistent dpkg database.: 475f759d44fe412a6a644a4adbcfba5d
         'Kernel package registration verification failed: {command}': 22e2ca99c52e88f8b897040a6c769d31
@@ -23745,7 +23987,9 @@ checksums:
         MBR layout with BIOS and UEFI boot: 6498c6f78dc52e23c0f9a22b9f110a1a
         Mapped partition layouts cannot be resized safely: 5bfcca4b2c8eb3d66cf3f2a624ba997e
         MiB (classic installation only): ea553f2f37c4ad564cbb5ddd82098542
+        MiniOS cannot safely write to {partition}. Choose another partition or check this one for errors in Windows.: 4af0720792ace7b5bd44027007601b80
         MiniOS installieren: befc12edf9e37116c46e0b69ba436f02
+        MiniOS source directory not found.: f5470d34ed4f72ef06034a4e7695b310
         Modular installation: 32b23ee75b8ec26ec0dd085f087aeeb2
         ? 'Modular live system: keeps MiniOS modules and can save changes between reboots. Designed for portable installations, especially on USB drives.'
         : e461bc69c0a2defd5afacb394a08b626
@@ -23753,10 +23997,14 @@ checksums:
         NTFS is hibernated, encrypted, unclean, or not safe to resize.: 4630e568cb87fd07ad9191de98e07fd4
         NTFS is missing minios and has unverified replacement staging. No data was changed; inspect it manually.: ccbc5679f59b6f0faed638f2334c3293
         Native UEFI install requires the verified EFI chain and GRUB configuration tools.: c2de03fff7b9257c7f157085e77d384c
+        Native installation from fragmented package modules requires the minios-dpkg-state package (12.0.0 or newer).: 1e8512f40e53c83c538d9e9eaab0b8f7
         Native session storage needs a POSIX filesystem.: a9b34e13827467ba54cdcb9f326a5bb8
         Nested partition layouts cannot be resized safely: 370cd8545b0746486ec36263c18eeb15
+        No dpkg database in the selected modules.: f305db5a1b85886165b6b963c6b014f5
         No installation disks were found.: 53e42a797940c68bb71303c716fd6c34
+        No live APT indexes. Dependencies will be resolved on the target disk.: 288b8876f92119d39db7dc82225bcff7
         No partition is available to resize: 0453f9b4c6dc9e37d107ec84e74eb71b
+        No regular dpkg status file in the selected modules.: c1c9cf5f0dd588ac34de3940293a2bff
         No supported Live kernel entries were found.: 09dba1862ff1d78960a95a5a44c4b8b6
         No verified path to preserve the existing BIOS loader. Select another disk or boot under UEFI.: bca5316e431995a5f8247fefabef4928
         None: 6adf97f83acf6453d4a6a4b1070f3754
@@ -23764,6 +24012,7 @@ checksums:
         Offline UEFI fallback is supported only with a newly created EFI system partition.: ed6bfe3dd80c0147881edbb1d8be4856
         'Offline bootloader fallback will be used. Missing optional packages: {packages}': cc7079297421756a75ac0211a6db362b
         On first boot you create a LUKS password; later boots require it to access saved changes.: 4aa18278518a1e85439b095230a3cae3
+        Package download failed. Continuing with the offline bootloader.: e65494f10f600c348408ead33b1e1a6a
         Partition layout does not match the installation plan.: 2c687a1f60a5849ca1bdeab62ed2c2d8
         Partition or filesystem changes may already be present. The new boot entry was not activated.: 0f04ddb7d089277bfb142de196bfb57f
         ? Recommended for a regular installation. Administration requires your password, SSH allows password login for users but blocks root login, and XRDP is limited to local or tunneled connections.
@@ -23778,6 +24027,8 @@ checksums:
         'Remote access services: {services}': 6407e6a92f4a0e1db073a1bd10526226
         'Remote access services: none enabled': 02482b2e12d48c349c809ee0a597184b
         Replace directory and install: adb111a63b491077e46c617b1dc8e758
+        Required boot packages cannot be downloaded. Check the internet connection and APT availability.: 28998c80ae661ce3cfb759843a02524d
+        'Required boot packages could not be downloaded to the target disk: {error}': 711d9016e66bfaed921623989d5f78c2
         Reset staged changes: ca9fe46b0f1e0d5a679f9dbcddd7d69e
         Resize…: 22a387ffa2f8691b03c2d93bb54c9058
         Reused EFI system partition does not have enough free space for transactional publication.: 61d87b1f140e1fe6208c98d97d0e9c1c
@@ -23790,6 +24041,7 @@ checksums:
         Se requiere autenticación para ejecutar el instalador de MiniOS: fd2afea63bd73d0417f6de3b8602f8a6
         Select MiniOS modules, disk layout, and how live-system changes should be stored.: 9fac1da513a485e16741ac6c234d3ac4
         Select a direct data partition for Live directory installation.: 5a2ad044950401cb9cb34f4f917b59be
+        Selected modules mix monolithic and fragmented dpkg status.: ba227078c3feb0d04fb0a5526e8c2725
         Session encryption requires a persistence storage mode.: 3eddf0f34d597e2a54195bc5edcb745d
         'Session encryption:': c789dbb40f334b01a2694a7065ae74a5
         Set language, time zone, network, keyboard, and user accounts.: efdfff8586fe7dc20e3eef297d152259
@@ -23834,6 +24086,8 @@ checksums:
         The generated GRUB configuration requires GRUB 2.12 and cannot be loaded by the IA32 GRUB 2.06 core.: 9d9f3a931362e5356d0872f9ab43fdfa
         The installation plan changed. Review the disk and boot changes again.: 6313ddf5845d3f4a109fd6060f47a7f4
         The installation staging directory changed. No staging data was removed.: 174b8eed0d83e7582fbe2331279c05bf
+        ? The installer downloads boot packages after preparing the target disk. Keep the internet connection active until installation finishes. If a required download fails, disk changes cannot be undone.
+        : 4369e5fd769bb7c4b401e1105418373e
         The installer recovery directory is not private.: b07b6c33ef181173f2e7f4cc3ae22e2e
         The installer recovery mount does not match the selected NTFS partition.: 0133f3260a4286a90a678887e7632f4f
         The installer recovery mountpoint is not a directory.: f256a96a8cff964839200d5bbde949de
@@ -23864,11 +24118,15 @@ checksums:
         The selected ISO changed. Select it again.: f0905a00616d59fc1b3dba7408457baa
         The selected ISO has not been measured yet.: e21af3feeb74c3d38fc8708af871223e
         The selected data partition changed.: 0b5426e5e0b6918729602b897440950e
+        The selected monolithic dpkg snapshot does not match the merged package file lists.: b05d92b9b2996b266f3be76584a88424
+        The selected monolithic dpkg snapshot is hidden by a later module.: e5864ab39e6e87b4008d0715b852e7ab
         The selected partition changed before NTFS recovery.: a7321d7b27f5615063f6f0c215308a4c
         The selected partition must be unmounted.: f56cc30fe57896d13ed8d12311349f1c
         The shared ESP already contains EFI/minios. A new installation cannot replace that loader.: 2ef5f9987e940afa7aa5827ba4dc58e1
         The source already specifies a Live data location.: 6328b5c0317bc95fb196ea5b8287f8d4
         The source has no Live GRUB menu.: fad1c606e354fbccaca6e6ee113ddfe6
+        The source has unsupported Live kernel arguments.: 2e0a7c5865721e48f606645e587e3bcf
+        The source has unsupported Live kernel or initrd paths.: c2a0b41e245a0c027f6c746d5d29c98a
         The specified data PARTUUID does not uniquely identify a supported partition on this disk.: e11cc1f2db6beb0581f63317fc21c57f
         ? The system and applications are stored in compressed modules and take up less disk space. Settings, additionally installed applications, and files are saved separately from the modules, in sessions. You can create sessions for different tasks, including encrypted sessions, and select them at boot.
         : 5856440fd67541c03862ab0339df2a20
@@ -23913,6 +24171,8 @@ checksums:
         Use running medium: 1254035a1590291e76accbb68b304711
         Using the native kernel toolchain already present on the live system.: 50842b67ef468004f4c79bb18f288b18
         Validated format-1 kernel {version} before disk modification.: 77d45b9e83d9a1c47bdbb88982600967
+        ? Windows has saved its session on {partition}. MiniOS cannot write to this partition without risking your data. Start Windows, save your work, then hold Shift while choosing Shut down. Once the computer is off, start MiniOS again.
+        : 4e5709e40095c17f09b74f3596a920f9
         apt-mark is required to preserve the native initramfs provider.: 6b79e2985618fb4a03183f8b4a491fc6
         completely delete and replace an existing /minios: d4eff78f436cd82557f5f8567da7057e
         depmod is required for format-1 kernel integration.: 4f493f6e0df9f4713ba0cec852827c54
@@ -24031,6 +24291,7 @@ checksums:
         ? An interrupted EFI update may have left a previous MiniOS loader at {backup} on the EFI system partition. Do not start another update. Inspect EFI/minios and the backup and verify which installation each belongs to. If EFI/minios is missing and the backup is the correct loader, restore it to EFI/minios. If both exist, verify the matching installation before restoring or removing anything.
         : 49107eccbf920577b6fdf60f7b9e301b
         Another installer is using the selected NTFS partition.: ff1c35e455d6d776b80bd6c4ea65776b
+        Another process is using {partition}. Wait for it to finish, then retry.: 9e797e03e35bb74552cb6f76e9d28011
         Autenticação é necessária para executar o instalador MiniOS: 54700ffc3c628a47f2726dc19b511af8
         Autentikasi diperlukan untuk menjalankan MiniOS Installer: 5e85d0b008c175a441cc65bcd919f26e
         Authentication is required to run MiniOS Installer: 2ccc935d16cd694e8c7182d917068fd6
@@ -24041,24 +24302,33 @@ checksums:
         BIOS installation requires 512-byte logical sectors. Choose UEFI/GPT.: a6549505587a7f567b4aa57d97cfa27d
         ? Back up important data before continuing. This installation shrinks an existing filesystem and changes the partition table. If resizing fails or the installation is interrupted, data may be lost. Installing alongside another system also changes boot configuration, so boot repair may be required.
         : 3b09badff8aa78672b45cfc7d01b5115
+        'Boot package preflight failed before disk modification: {error}': 39023f79de24afd9e57909ede457a93f
         Boot setup started. Inspect the installation log before retrying; disk changes were not undone.: 5bd882fc19e45a8021c470a2b14d7780
         'Boot: add MiniOS to the firmware menu on {esp}; preserve EFI/BOOT and the existing default (Boot{first}).': 6200eaddf31818e1e823f5a97e2dc64a
         'Boot: append MiniOS to the existing GRUB menu on {part}; preserve its default, MBR and active partition.': fb9c2db3bbed95972170373bf472727a
+        'Bundle path is a symbolic link: {path}': f1d28273e20658e8779bb941f45e7c94
         Cannot allocate a unique label for Live boot.: b384235dc21e16667aef424c386e20c2
+        'Cannot combine monolithic dpkg snapshots from independent or unidentified modules: {module}': 35a88ce7ede5d6a7fd5bbc37f873cde1
         Cannot determine the identity of the NTFS directory.: e51e98d1adb25dd29c44c5bcacf1d522
         Cannot identify the disk containing the ISO. Use an ISO on a separate local disk.: 3b977759656ff79c58100ac042306069
         Cannot identify the existing UEFI boot order.: 70940fb970ebd2f8c717ccfaa1fe83bd
         Cannot identify the filesystem containing the GRUB configuration.: 1588d34eff31b4609df2701ea0f67caf
         Cannot identify the mounted boot filesystem.: 4fcb60677524a2090bf2ec305f8d4ff2
         Cannot inspect the existing UEFI boot entries.: 9fdc090e11eb571b8c2bac28f4c6f632
+        'Cannot materialize bundles through a symbolic link: {path}': cd13a32dcd06ce90131efa603e31569c
         'Cannot read registered kernel file list: {package}': f40632e16d3ae6cc8edbb0be0b0ae4c3
+        'Cannot resolve package payload path in the selected modules: {path}': d3650205ed011b29d85c3f3343d1e1c6
         Cannot uniquely identify an existing Linux BIOS GRUB installation.: a9b4799c08577d5c2396648253a4ad5a
         Cannot verify atomic replacement of minios on the selected filesystem.: c99b4fa3057865c80704b8065089cb92
         Cannot verify kernel APT marks and holds.: bd8244b8c18cb0da17b16e3549c497c5
+        Cannot verify package files for {package} in the selected monolithic dpkg snapshots.: 538b445e9a78cb80740731dc9b52f0cc
+        Cannot verify removal of {package} from the selected monolithic dpkg snapshots.: ae87e057140de92ea66090451b9dbbb6
+        'Cannot verify removal of {package}: {path} remains in the selected modules.': 1f66ae86ddd46b15e44aa38799dc3e40
         Cannot verify the existing BIOS GRUB configuration.: b453421402890a3e4d6faa38551bf6cf
         Cannot verify the existing GRUB embedding area.: 0261d0fcc4f7178c9494d6b43c7c22a2
         Cannot verify the published minios directory.: 412762fd8ee49a43ccaf3d3e7d1187d9
         Cannot verify the retained minios directory.: 2d65ae0c36ce985ff6a154f60696a0f1
+        Cannot verify the selected version of {package} in the monolithic dpkg snapshots.: 5e066fa10de3dd1b75059a187bbd1d51
         Changes already completed on the selected disk will not be rolled back. Canceling may leave the MiniOS installation incomplete.: 4b0d20c45be6db78c7634651b1dbe491
         Changes are saved directly on the MiniOS partition and remain available after restart.: 8be01d16375369ed639f292c8a948ebc
         Changes are saved in a fixed-size container; the selected amount of disk space is reserved for it.: 77e14921bc3cbaa23d573c9330bd3fb9
@@ -24069,6 +24339,9 @@ checksums:
         Changes made during this session will be lost after restart.: d530e171f4770b5adfbd83817e8769f7
         Changes will be saved directly on the MiniOS partition.: 54d3fe8d8b3292a1df12b7c729f5db81
         Check the complete configuration and planned disk changes before installation starts.: 80156f2455a34788abae9db9e7de2b2b
+        ? Checking how much space can be freed on {partition} for installation alongside another system. You can select another disk while this runs.
+        : 480d2032888b239df12ffa98abbce261
+        Checking the selected disk. The installation plan will appear here when the check finishes.: 4b811f47fb1dee5bbacc4ee956f34ba3
         Choose ISO…: 5e625848a436f05919fcf0867508055b
         Choose a MiniOS Live ISO: 15145962c50a52927fab37614165bec9
         Choose a regular ISO image.: 3f4744a2627b6fbcd32a46dd24d0a392
@@ -24107,7 +24380,10 @@ checksums:
         Create…: 46d1ca2e3df150d236f70d37515d7f0f
         Creates a partition in unallocated disk space. The review shows how MiniOS will be added to the boot menu.: 1b8d82dfb26e0b3b6c6a7a441abf807f
         Delete everything in {path}:/minios, including saved sessions, installed packages and user modules.: 313fa70ac86efd9e4c88c8ba4b1151a3
+        Directory installation requires a MiniOS image whose initrds support bootuuid. Select a newer MiniOS ISO.: eeeed26bbd43b4661af395c264fb327f
         Discard Changes: 4b0cf762c3ea866548fa781d2616752d
+        Download missing packages to the target disk (recommended): bdfea90859c9a85c54a2b8494d2fd6ef
+        Downloading boot packages to the target disk...: 8a78c225b183d5c1125871dac72a1991
         Downloading the mandatory native kernel toolchain before modifying the disk...: 19ac53fdd1fb577a89da3e4863e53c41
         DynBlk and VMDK session storage are unavailable while Secure Boot is enabled.: 81f0d9ad2fab70eb81cd9d0f6b7af0d1
         DynBlk compression is unavailable with LUKS encryption.: c77e4920d2d8181afe4b1246dba791a4
@@ -24163,6 +24439,7 @@ checksums:
         Instalar MiniOS: 991b1fb65628a40edbb529b4ed4945d6
         Install Live in /minios on an existing partition: 07c372c66c45932161dc454a7c203fa6
         Install MiniOS: c766375a4b06280024c2d1c0d89defbf
+        Install efibootmgr in the live system to check the UEFI boot entries.: ef00cde508a67d28343ed0a05d3e9678
         Install extlinux on the running system before preparing BIOS media from another ISO.: d7d4ab972b66cfc4b44dd128feeb6ed0
         Install this system permanently to your hard disk: 4a2c25723bfc00ab9d6ea76a0325dc83
         Installa MiniOS: 5483c8d14953df21fba48b1c4d38e2a9
@@ -24172,7 +24449,10 @@ checksums:
         'Insufficient space for transactional publication on {esp}: need {need} bytes, have {free}.': 79f2fb9e153c148ad2e9fd1db65adb94
         Invalid BIOS boot image size.: 3ea659d1b02e7c7385f76e4c510d7139
         Invalid Live filesystem label.: 04de3a9b105208e0bea50f443dbd49ba
+        'Invalid dpkg database directory in the selected modules: {path}': 700113326e4734ffb3c59fa2bb3446ed
         Invalid installation directory.: 8461efaba07a96140f33e7e94b1a5a54
+        'Invalid package file list in the selected modules: {path}': fc959554af3daa8a72b957cc1d3cd718
+        Invalid package identity in legacy dpkg status.: 121c7d43539f1e36e70de575de62c003
         'Kernel APT mark/hold mismatch: {package}': 74d6747bf9eecb0360a1928eabfe3667
         Kernel package registration left an inconsistent dpkg database.: 475f759d44fe412a6a644a4adbcfba5d
         'Kernel package registration verification failed: {command}': 22e2ca99c52e88f8b897040a6c769d31
@@ -24187,7 +24467,9 @@ checksums:
         Mapped partition layouts cannot be resized safely: 5bfcca4b2c8eb3d66cf3f2a624ba997e
         MiB (classic installation only): ea553f2f37c4ad564cbb5ddd82098542
         MiniOS Installer: 31b5be7c99c8cc36568b4aa251c039c7
+        MiniOS cannot safely write to {partition}. Choose another partition or check this one for errors in Windows.: 4af0720792ace7b5bd44027007601b80
         MiniOS installieren: befc12edf9e37116c46e0b69ba436f02
+        MiniOS source directory not found.: f5470d34ed4f72ef06034a4e7695b310
         Modular installation: 32b23ee75b8ec26ec0dd085f087aeeb2
         ? 'Modular live system: keeps MiniOS modules and can save changes between reboots. Designed for portable installations, especially on USB drives.'
         : e461bc69c0a2defd5afacb394a08b626
@@ -24195,10 +24477,14 @@ checksums:
         NTFS is hibernated, encrypted, unclean, or not safe to resize.: 4630e568cb87fd07ad9191de98e07fd4
         NTFS is missing minios and has unverified replacement staging. No data was changed; inspect it manually.: ccbc5679f59b6f0faed638f2334c3293
         Native UEFI install requires the verified EFI chain and GRUB configuration tools.: c2de03fff7b9257c7f157085e77d384c
+        Native installation from fragmented package modules requires the minios-dpkg-state package (12.0.0 or newer).: 1e8512f40e53c83c538d9e9eaab0b8f7
         Native session storage needs a POSIX filesystem.: a9b34e13827467ba54cdcb9f326a5bb8
         Nested partition layouts cannot be resized safely: 370cd8545b0746486ec36263c18eeb15
+        No dpkg database in the selected modules.: f305db5a1b85886165b6b963c6b014f5
         No installation disks were found.: 53e42a797940c68bb71303c716fd6c34
+        No live APT indexes. Dependencies will be resolved on the target disk.: 288b8876f92119d39db7dc82225bcff7
         No partition is available to resize: 0453f9b4c6dc9e37d107ec84e74eb71b
+        No regular dpkg status file in the selected modules.: c1c9cf5f0dd588ac34de3940293a2bff
         No supported Live kernel entries were found.: 09dba1862ff1d78960a95a5a44c4b8b6
         No verified path to preserve the existing BIOS loader. Select another disk or boot under UEFI.: bca5316e431995a5f8247fefabef4928
         None: 6adf97f83acf6453d4a6a4b1070f3754
@@ -24206,6 +24492,7 @@ checksums:
         Offline UEFI fallback is supported only with a newly created EFI system partition.: ed6bfe3dd80c0147881edbb1d8be4856
         'Offline bootloader fallback will be used. Missing optional packages: {packages}': cc7079297421756a75ac0211a6db362b
         On first boot you create a LUKS password; later boots require it to access saved changes.: 4aa18278518a1e85439b095230a3cae3
+        Package download failed. Continuing with the offline bootloader.: e65494f10f600c348408ead33b1e1a6a
         Partition layout does not match the installation plan.: 2c687a1f60a5849ca1bdeab62ed2c2d8
         Partition or filesystem changes may already be present. The new boot entry was not activated.: 0f04ddb7d089277bfb142de196bfb57f
         ? Recommended for a regular installation. Administration requires your password, SSH allows password login for users but blocks root login, and XRDP is limited to local or tunneled connections.
@@ -24220,6 +24507,8 @@ checksums:
         'Remote access services: {services}': 6407e6a92f4a0e1db073a1bd10526226
         'Remote access services: none enabled': 02482b2e12d48c349c809ee0a597184b
         Replace directory and install: adb111a63b491077e46c617b1dc8e758
+        Required boot packages cannot be downloaded. Check the internet connection and APT availability.: 28998c80ae661ce3cfb759843a02524d
+        'Required boot packages could not be downloaded to the target disk: {error}': 711d9016e66bfaed921623989d5f78c2
         Reset staged changes: ca9fe46b0f1e0d5a679f9dbcddd7d69e
         Resize…: 22a387ffa2f8691b03c2d93bb54c9058
         Reused EFI system partition does not have enough free space for transactional publication.: 61d87b1f140e1fe6208c98d97d0e9c1c
@@ -24232,6 +24521,7 @@ checksums:
         Se requiere autenticación para ejecutar el instalador de MiniOS: fd2afea63bd73d0417f6de3b8602f8a6
         Select MiniOS modules, disk layout, and how live-system changes should be stored.: 9fac1da513a485e16741ac6c234d3ac4
         Select a direct data partition for Live directory installation.: 5a2ad044950401cb9cb34f4f917b59be
+        Selected modules mix monolithic and fragmented dpkg status.: ba227078c3feb0d04fb0a5526e8c2725
         Session encryption requires a persistence storage mode.: 3eddf0f34d597e2a54195bc5edcb745d
         'Session encryption:': c789dbb40f334b01a2694a7065ae74a5
         Set language, time zone, network, keyboard, and user accounts.: efdfff8586fe7dc20e3eef297d152259
@@ -24276,6 +24566,8 @@ checksums:
         The generated GRUB configuration requires GRUB 2.12 and cannot be loaded by the IA32 GRUB 2.06 core.: 9d9f3a931362e5356d0872f9ab43fdfa
         The installation plan changed. Review the disk and boot changes again.: 6313ddf5845d3f4a109fd6060f47a7f4
         The installation staging directory changed. No staging data was removed.: 174b8eed0d83e7582fbe2331279c05bf
+        ? The installer downloads boot packages after preparing the target disk. Keep the internet connection active until installation finishes. If a required download fails, disk changes cannot be undone.
+        : 4369e5fd769bb7c4b401e1105418373e
         The installer recovery directory is not private.: b07b6c33ef181173f2e7f4cc3ae22e2e
         The installer recovery mount does not match the selected NTFS partition.: 0133f3260a4286a90a678887e7632f4f
         The installer recovery mountpoint is not a directory.: f256a96a8cff964839200d5bbde949de
@@ -24306,11 +24598,15 @@ checksums:
         The selected ISO changed. Select it again.: f0905a00616d59fc1b3dba7408457baa
         The selected ISO has not been measured yet.: e21af3feeb74c3d38fc8708af871223e
         The selected data partition changed.: 0b5426e5e0b6918729602b897440950e
+        The selected monolithic dpkg snapshot does not match the merged package file lists.: b05d92b9b2996b266f3be76584a88424
+        The selected monolithic dpkg snapshot is hidden by a later module.: e5864ab39e6e87b4008d0715b852e7ab
         The selected partition changed before NTFS recovery.: a7321d7b27f5615063f6f0c215308a4c
         The selected partition must be unmounted.: f56cc30fe57896d13ed8d12311349f1c
         The shared ESP already contains EFI/minios. A new installation cannot replace that loader.: 2ef5f9987e940afa7aa5827ba4dc58e1
         The source already specifies a Live data location.: 6328b5c0317bc95fb196ea5b8287f8d4
         The source has no Live GRUB menu.: fad1c606e354fbccaca6e6ee113ddfe6
+        The source has unsupported Live kernel arguments.: 2e0a7c5865721e48f606645e587e3bcf
+        The source has unsupported Live kernel or initrd paths.: c2a0b41e245a0c027f6c746d5d29c98a
         The specified data PARTUUID does not uniquely identify a supported partition on this disk.: e11cc1f2db6beb0581f63317fc21c57f
         ? The system and applications are stored in compressed modules and take up less disk space. Settings, additionally installed applications, and files are saved separately from the modules, in sessions. You can create sessions for different tasks, including encrypted sessions, and select them at boot.
         : 5856440fd67541c03862ab0339df2a20
@@ -24355,6 +24651,8 @@ checksums:
         Use running medium: 1254035a1590291e76accbb68b304711
         Using the native kernel toolchain already present on the live system.: 50842b67ef468004f4c79bb18f288b18
         Validated format-1 kernel {version} before disk modification.: 77d45b9e83d9a1c47bdbb88982600967
+        ? Windows has saved its session on {partition}. MiniOS cannot write to this partition without risking your data. Start Windows, save your work, then hold Shift while choosing Shut down. Once the computer is off, start MiniOS again.
+        : 4e5709e40095c17f09b74f3596a920f9
         apt-mark is required to preserve the native initramfs provider.: 6b79e2985618fb4a03183f8b4a491fc6
         completely delete and replace an existing /minios: d4eff78f436cd82557f5f8567da7057e
         depmod is required for format-1 kernel integration.: 4f493f6e0df9f4713ba0cec852827c54
@@ -24483,24 +24781,33 @@ checksums:
         BIOS installation requires 512-byte logical sectors. Choose UEFI/GPT.: a6549505587a7f567b4aa57d97cfa27d
         ? Back up important data before continuing. This installation shrinks an existing filesystem and changes the partition table. If resizing fails or the installation is interrupted, data may be lost. Installing alongside another system also changes boot configuration, so boot repair may be required.
         : 3b09badff8aa78672b45cfc7d01b5115
+        'Boot package preflight failed before disk modification: {error}': 39023f79de24afd9e57909ede457a93f
         Boot setup started. Inspect the installation log before retrying; disk changes were not undone.: 5bd882fc19e45a8021c470a2b14d7780
         'Boot: add MiniOS to the firmware menu on {esp}; preserve EFI/BOOT and the existing default (Boot{first}).': 6200eaddf31818e1e823f5a97e2dc64a
         'Boot: append MiniOS to the existing GRUB menu on {part}; preserve its default, MBR and active partition.': fb9c2db3bbed95972170373bf472727a
+        'Bundle path is a symbolic link: {path}': f1d28273e20658e8779bb941f45e7c94
         Cannot allocate a unique label for Live boot.: b384235dc21e16667aef424c386e20c2
+        'Cannot combine monolithic dpkg snapshots from independent or unidentified modules: {module}': 35a88ce7ede5d6a7fd5bbc37f873cde1
         Cannot determine the identity of the NTFS directory.: e51e98d1adb25dd29c44c5bcacf1d522
         Cannot identify the disk containing the ISO. Use an ISO on a separate local disk.: 3b977759656ff79c58100ac042306069
         Cannot identify the existing UEFI boot order.: 70940fb970ebd2f8c717ccfaa1fe83bd
         Cannot identify the filesystem containing the GRUB configuration.: 1588d34eff31b4609df2701ea0f67caf
         Cannot identify the mounted boot filesystem.: 4fcb60677524a2090bf2ec305f8d4ff2
         Cannot inspect the existing UEFI boot entries.: 9fdc090e11eb571b8c2bac28f4c6f632
+        'Cannot materialize bundles through a symbolic link: {path}': cd13a32dcd06ce90131efa603e31569c
         'Cannot read registered kernel file list: {package}': f40632e16d3ae6cc8edbb0be0b0ae4c3
+        'Cannot resolve package payload path in the selected modules: {path}': d3650205ed011b29d85c3f3343d1e1c6
         Cannot uniquely identify an existing Linux BIOS GRUB installation.: a9b4799c08577d5c2396648253a4ad5a
         Cannot verify atomic replacement of minios on the selected filesystem.: c99b4fa3057865c80704b8065089cb92
         Cannot verify kernel APT marks and holds.: bd8244b8c18cb0da17b16e3549c497c5
+        Cannot verify package files for {package} in the selected monolithic dpkg snapshots.: 538b445e9a78cb80740731dc9b52f0cc
+        Cannot verify removal of {package} from the selected monolithic dpkg snapshots.: ae87e057140de92ea66090451b9dbbb6
+        'Cannot verify removal of {package}: {path} remains in the selected modules.': 1f66ae86ddd46b15e44aa38799dc3e40
         Cannot verify the existing BIOS GRUB configuration.: b453421402890a3e4d6faa38551bf6cf
         Cannot verify the existing GRUB embedding area.: 0261d0fcc4f7178c9494d6b43c7c22a2
         Cannot verify the published minios directory.: 412762fd8ee49a43ccaf3d3e7d1187d9
         Cannot verify the retained minios directory.: 2d65ae0c36ce985ff6a154f60696a0f1
+        Cannot verify the selected version of {package} in the monolithic dpkg snapshots.: 5e066fa10de3dd1b75059a187bbd1d51
         Changes already completed on the selected disk will not be rolled back. Canceling may leave the MiniOS installation incomplete.: 4b0d20c45be6db78c7634651b1dbe491
         Changes are saved directly on the MiniOS partition and remain available after restart.: 8be01d16375369ed639f292c8a948ebc
         Changes are saved in a fixed-size container; the selected amount of disk space is reserved for it.: 77e14921bc3cbaa23d573c9330bd3fb9
@@ -24549,7 +24856,10 @@ checksums:
         Create…: 46d1ca2e3df150d236f70d37515d7f0f
         Creates a partition in unallocated disk space. The review shows how MiniOS will be added to the boot menu.: 1b8d82dfb26e0b3b6c6a7a441abf807f
         Delete everything in {path}:/minios, including saved sessions, installed packages and user modules.: 313fa70ac86efd9e4c88c8ba4b1151a3
+        Directory installation requires a MiniOS image whose initrds support bootuuid. Select a newer MiniOS ISO.: eeeed26bbd43b4661af395c264fb327f
         Discard Changes: 4b0cf762c3ea866548fa781d2616752d
+        Download missing packages to the target disk (recommended): bdfea90859c9a85c54a2b8494d2fd6ef
+        Downloading boot packages to the target disk...: 8a78c225b183d5c1125871dac72a1991
         Downloading the mandatory native kernel toolchain before modifying the disk...: 19ac53fdd1fb577a89da3e4863e53c41
         DynBlk and VMDK session storage are unavailable while Secure Boot is enabled.: 81f0d9ad2fab70eb81cd9d0f6b7af0d1
         DynBlk compression is unavailable with LUKS encryption.: c77e4920d2d8181afe4b1246dba791a4
@@ -24614,7 +24924,10 @@ checksums:
         'Insufficient space for transactional publication on {esp}: need {need} bytes, have {free}.': 79f2fb9e153c148ad2e9fd1db65adb94
         Invalid BIOS boot image size.: 3ea659d1b02e7c7385f76e4c510d7139
         Invalid Live filesystem label.: 04de3a9b105208e0bea50f443dbd49ba
+        'Invalid dpkg database directory in the selected modules: {path}': 700113326e4734ffb3c59fa2bb3446ed
         Invalid installation directory.: 8461efaba07a96140f33e7e94b1a5a54
+        'Invalid package file list in the selected modules: {path}': fc959554af3daa8a72b957cc1d3cd718
+        Invalid package identity in legacy dpkg status.: 121c7d43539f1e36e70de575de62c003
         'Kernel APT mark/hold mismatch: {package}': 74d6747bf9eecb0360a1928eabfe3667
         Kernel package registration left an inconsistent dpkg database.: 475f759d44fe412a6a644a4adbcfba5d
         'Kernel package registration verification failed: {command}': 22e2ca99c52e88f8b897040a6c769d31
@@ -24629,7 +24942,9 @@ checksums:
         Mapped partition layouts cannot be resized safely: 5bfcca4b2c8eb3d66cf3f2a624ba997e
         MiB (classic installation only): ea553f2f37c4ad564cbb5ddd82098542
         MiniOS Installer: 31b5be7c99c8cc36568b4aa251c039c7
+        MiniOS cannot safely write to {partition}. Choose another partition or check this one for errors in Windows.: 4af0720792ace7b5bd44027007601b80
         MiniOS installieren: befc12edf9e37116c46e0b69ba436f02
+        MiniOS source directory not found.: f5470d34ed4f72ef06034a4e7695b310
         Modular installation: 32b23ee75b8ec26ec0dd085f087aeeb2
         ? 'Modular live system: keeps MiniOS modules and can save changes between reboots. Designed for portable installations, especially on USB drives.'
         : e461bc69c0a2defd5afacb394a08b626
@@ -24637,10 +24952,14 @@ checksums:
         NTFS is hibernated, encrypted, unclean, or not safe to resize.: 4630e568cb87fd07ad9191de98e07fd4
         NTFS is missing minios and has unverified replacement staging. No data was changed; inspect it manually.: ccbc5679f59b6f0faed638f2334c3293
         Native UEFI install requires the verified EFI chain and GRUB configuration tools.: c2de03fff7b9257c7f157085e77d384c
+        Native installation from fragmented package modules requires the minios-dpkg-state package (12.0.0 or newer).: 1e8512f40e53c83c538d9e9eaab0b8f7
         Native session storage needs a POSIX filesystem.: a9b34e13827467ba54cdcb9f326a5bb8
         Nested partition layouts cannot be resized safely: 370cd8545b0746486ec36263c18eeb15
+        No dpkg database in the selected modules.: f305db5a1b85886165b6b963c6b014f5
         No installation disks were found.: 53e42a797940c68bb71303c716fd6c34
+        No live APT indexes. Dependencies will be resolved on the target disk.: 288b8876f92119d39db7dc82225bcff7
         No partition is available to resize: 0453f9b4c6dc9e37d107ec84e74eb71b
+        No regular dpkg status file in the selected modules.: c1c9cf5f0dd588ac34de3940293a2bff
         No supported Live kernel entries were found.: 09dba1862ff1d78960a95a5a44c4b8b6
         No verified path to preserve the existing BIOS loader. Select another disk or boot under UEFI.: bca5316e431995a5f8247fefabef4928
         None: 6adf97f83acf6453d4a6a4b1070f3754
@@ -24648,6 +24967,7 @@ checksums:
         Offline UEFI fallback is supported only with a newly created EFI system partition.: ed6bfe3dd80c0147881edbb1d8be4856
         'Offline bootloader fallback will be used. Missing optional packages: {packages}': cc7079297421756a75ac0211a6db362b
         On first boot you create a LUKS password; later boots require it to access saved changes.: 4aa18278518a1e85439b095230a3cae3
+        Package download failed. Continuing with the offline bootloader.: e65494f10f600c348408ead33b1e1a6a
         Partition layout does not match the installation plan.: 2c687a1f60a5849ca1bdeab62ed2c2d8
         Partition or filesystem changes may already be present. The new boot entry was not activated.: 0f04ddb7d089277bfb142de196bfb57f
         ? Recommended for a regular installation. Administration requires your password, SSH allows password login for users but blocks root login, and XRDP is limited to local or tunneled connections.
@@ -24662,6 +24982,8 @@ checksums:
         'Remote access services: {services}': 6407e6a92f4a0e1db073a1bd10526226
         'Remote access services: none enabled': 02482b2e12d48c349c809ee0a597184b
         Replace directory and install: adb111a63b491077e46c617b1dc8e758
+        Required boot packages cannot be downloaded. Check the internet connection and APT availability.: 28998c80ae661ce3cfb759843a02524d
+        'Required boot packages could not be downloaded to the target disk: {error}': 711d9016e66bfaed921623989d5f78c2
         Reset staged changes: ca9fe46b0f1e0d5a679f9dbcddd7d69e
         Resize…: 22a387ffa2f8691b03c2d93bb54c9058
         Reused EFI system partition does not have enough free space for transactional publication.: 61d87b1f140e1fe6208c98d97d0e9c1c
@@ -24674,6 +24996,7 @@ checksums:
         Se requiere autenticación para ejecutar el instalador de MiniOS: fd2afea63bd73d0417f6de3b8602f8a6
         Select MiniOS modules, disk layout, and how live-system changes should be stored.: 9fac1da513a485e16741ac6c234d3ac4
         Select a direct data partition for Live directory installation.: 5a2ad044950401cb9cb34f4f917b59be
+        Selected modules mix monolithic and fragmented dpkg status.: ba227078c3feb0d04fb0a5526e8c2725
         Session encryption requires a persistence storage mode.: 3eddf0f34d597e2a54195bc5edcb745d
         'Session encryption:': c789dbb40f334b01a2694a7065ae74a5
         Set language, time zone, network, keyboard, and user accounts.: efdfff8586fe7dc20e3eef297d152259
@@ -24718,6 +25041,8 @@ checksums:
         The generated GRUB configuration requires GRUB 2.12 and cannot be loaded by the IA32 GRUB 2.06 core.: 9d9f3a931362e5356d0872f9ab43fdfa
         The installation plan changed. Review the disk and boot changes again.: 6313ddf5845d3f4a109fd6060f47a7f4
         The installation staging directory changed. No staging data was removed.: 174b8eed0d83e7582fbe2331279c05bf
+        ? The installer downloads boot packages after preparing the target disk. Keep the internet connection active until installation finishes. If a required download fails, disk changes cannot be undone.
+        : 4369e5fd769bb7c4b401e1105418373e
         The installer recovery directory is not private.: b07b6c33ef181173f2e7f4cc3ae22e2e
         The installer recovery mount does not match the selected NTFS partition.: 0133f3260a4286a90a678887e7632f4f
         The installer recovery mountpoint is not a directory.: f256a96a8cff964839200d5bbde949de
@@ -24748,11 +25073,15 @@ checksums:
         The selected ISO changed. Select it again.: f0905a00616d59fc1b3dba7408457baa
         The selected ISO has not been measured yet.: e21af3feeb74c3d38fc8708af871223e
         The selected data partition changed.: 0b5426e5e0b6918729602b897440950e
+        The selected monolithic dpkg snapshot does not match the merged package file lists.: b05d92b9b2996b266f3be76584a88424
+        The selected monolithic dpkg snapshot is hidden by a later module.: e5864ab39e6e87b4008d0715b852e7ab
         The selected partition changed before NTFS recovery.: a7321d7b27f5615063f6f0c215308a4c
         The selected partition must be unmounted.: f56cc30fe57896d13ed8d12311349f1c
         The shared ESP already contains EFI/minios. A new installation cannot replace that loader.: 2ef5f9987e940afa7aa5827ba4dc58e1
         The source already specifies a Live data location.: 6328b5c0317bc95fb196ea5b8287f8d4
         The source has no Live GRUB menu.: fad1c606e354fbccaca6e6ee113ddfe6
+        The source has unsupported Live kernel arguments.: 2e0a7c5865721e48f606645e587e3bcf
+        The source has unsupported Live kernel or initrd paths.: c2a0b41e245a0c027f6c746d5d29c98a
         The specified data PARTUUID does not uniquely identify a supported partition on this disk.: e11cc1f2db6beb0581f63317fc21c57f
         ? The system and applications are stored in compressed modules and take up less disk space. Settings, additionally installed applications, and files are saved separately from the modules, in sessions. You can create sessions for different tasks, including encrypted sessions, and select them at boot.
         : 5856440fd67541c03862ab0339df2a20
@@ -24797,6 +25126,8 @@ checksums:
         Use running medium: 1254035a1590291e76accbb68b304711
         Using the native kernel toolchain already present on the live system.: 50842b67ef468004f4c79bb18f288b18
         Validated format-1 kernel {version} before disk modification.: 77d45b9e83d9a1c47bdbb88982600967
+        ? Windows has saved its session on {partition}. MiniOS cannot write to this partition without risking your data. Start Windows, save your work, then hold Shift while choosing Shut down. Once the computer is off, start MiniOS again.
+        : 4e5709e40095c17f09b74f3596a920f9
         apt-mark is required to preserve the native initramfs provider.: 6b79e2985618fb4a03183f8b4a491fc6
         completely delete and replace an existing /minios: d4eff78f436cd82557f5f8567da7057e
         depmod is required for format-1 kernel integration.: 4f493f6e0df9f4713ba0cec852827c54
