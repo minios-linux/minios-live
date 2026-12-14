@@ -325,6 +325,26 @@ setup_data_discovery() {
     contains "$DISCOVERY_LOG" "umount $WORK/mount"
 }
 
+@test "from= ISO file works before isofs is registered for BusyBox autodetection" {
+    setup_data_discovery
+    mkdir -p "$WORK/mount/images"
+    touch "$WORK/mount/images/live.iso"
+    mount() {
+        case "$*" in
+            "/dev/minios-test-a $WORK/mount -t ext4 -o ro,noatime") return 0 ;;
+            "-t iso9660 -o loop,ro $WORK/mount//images/live.iso $WORK/mount/../iso")
+                mkdir -p "$WORK/iso/minios"
+                touch "$WORK/iso/minios/00-core.sb" ;;
+            "-o remount,rw $WORK/mount") return 0 ;;
+            *) return 1 ;;
+        esac
+    }
+    run find_data_try "$WORK/mount" "/images/live.iso"
+    [ "$status" -eq 0 ]
+    [ "$output" = "$WORK/iso/minios" ]
+    [ "$(<"$WORK/from.log")" = ../iso/minios ]
+}
+
 @test "whole-disk ISO stays on its read-only loop and leaves physical partitions available" {
     setup_data_discovery
     device_bestfs() { echo iso9660; }

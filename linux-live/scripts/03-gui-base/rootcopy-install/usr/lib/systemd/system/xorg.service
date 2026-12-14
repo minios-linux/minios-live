@@ -11,6 +11,8 @@ After=systemd-user-sessions.service
 TTYPath=/dev/tty7
 StandardInput=tty
 Environment=XDG_SESSION_TYPE=x11 XDG_SESSION_CLASS=user
+# Activate the session VT before logind hands Xorg its DRM device.
+ExecStartPre=/bin/chvt 7
 ExecStart=/usr/bin/start-xorg.sh
 ExecStop=/usr/bin/stop-xorg.sh
 TimeoutStopSec=20s

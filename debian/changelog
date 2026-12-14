@@ -1,3 +1,16 @@
+minios-live (6.0.5-1) unstable; urgency=medium
+
+  * Mount ISO files selected with from= explicitly as ISO 9660 so early
+    boot does not depend on BusyBox filesystem detection (issue #163).
+  * Include ALSA routing profiles where available and Intel audio firmware
+    on Debian and Devuan (issues #142 and #172).
+  * Activate VT7 before starting Xorg to allow access to the display
+    device on Noble and Resolute Flux.
+
+  * Declare Python 3 as a build dependency for the SYSLINUX menu tests.
+
+ -- crims0n <crims0n@minios.dev>  Mon, 14 Dec 2026 22:40:45 +0300
+
 minios-live (6.0.0-1) unstable; urgency=medium
 
   * Package the MiniOS 6 build system.

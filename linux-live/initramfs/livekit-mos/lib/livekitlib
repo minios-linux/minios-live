@@ -1114,7 +1114,7 @@ find_data_try() {
       # if the FROM parameter is actual file, mount it again as loop (eg. iso)
       if [ -f "$1/$FROM" ]; then
          mkdir -p "$1/../iso"
-         if ! mount -o loop,ro "$1/$FROM" "$1/../iso" 2>/dev/null; then
+         if ! mount -t iso9660 -o loop,ro "$1/$FROM" "$1/../iso" 2>/dev/null; then
             umount "$1" 2>/dev/null
             continue
          fi
