@@ -66,12 +66,18 @@ override_dh_auto_install:
 		debian/minios-live/$(BASH_COMPLETIONS_DIR)
 
 	cp $(EXECUTABLES) debian/minios-live/$(BIN_DIR)
-	cp -a $(BUILD_SCRIPTS) debian/minios-live/$(SHARE_DIR)/minios-live
-	# Keep regression suites in the source package, but not in the runtime builder.
-	rm -rf debian/minios-live/$(SHARE_DIR)/minios-live/tests \
-		debian/minios-live/$(SHARE_DIR)/minios-live/initramfs/tests
-	rm -f debian/minios-live/$(SHARE_DIR)/minios-live/test_condinapt.sh
-	cp $(BUILD_SCRIPTS)/build.conf debian/minios-live/$(ETC_DIR)
+	# Artwork comes from edition packages, EFI from verified acquisition.
+	# The bundled mksquashfs is only used by the source integration tests.
+	install -d debian/minios-live/$(SHARE_DIR)/minios-live
+	bash -o pipefail -c 'tar --anchored -X debian/builder.excludes \
+		--exclude=linux-live/tests --exclude=linux-live/initramfs/tests \
+		--exclude=linux-live/test_condinapt.sh --exclude=linux-live/build.conf \
+		--exclude=linux-live/initramfs/livekit-mos/bin/mksquashfs \
+		-cf - $(BUILD_SCRIPTS) | tar -xf - --strip-components=1 \
+		-C debian/minios-live/$(SHARE_DIR)/minios-live'
+	sed 's/^UBUNTU_PRO_TOKEN=.*/UBUNTU_PRO_TOKEN=""/' $(BUILD_SCRIPTS)/build.conf \
+		> debian/minios-live/$(ETC_DIR)/build.conf
+	cp debian/minios-live/$(ETC_DIR)/build.conf debian/minios-live/$(SHARE_DIR)/minios-live/
 	cp $(BASH_COMPLETIONS) debian/minios-live/$(BASH_COMPLETIONS_DIR)
 	
 	# Install lintian overrides

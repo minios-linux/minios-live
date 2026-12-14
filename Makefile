@@ -20,7 +20,12 @@ prepare-source: check-deps
 	@echo "Preparing source for $(PACKAGE) $(VERSION)..."
 	@rm -rf $(BUILD_DIR)
 	@mkdir -p $(BUILD_DIR)
-	@cp -a completions docs linux-live manpages po $(BUILD_DIR)/
+	@cp -a completions docs manpages po $(BUILD_DIR)/
+	# Keep the orig archive and direct binary builds on the same payload list.
+	@bash -o pipefail -c 'tar --anchored -X debian/builder.excludes \
+		--exclude=linux-live/build.conf -cf - linux-live | tar -xf - -C "$(BUILD_DIR)"'
+	@sed 's/^UBUNTU_PRO_TOKEN=.*/UBUNTU_PRO_TOKEN=""/' linux-live/build.conf \
+		> $(BUILD_DIR)/linux-live/build.conf
 	@cp LICENSE README.md minios-cmd minios-live $(BUILD_DIR)/
 
 orig: prepare-source
