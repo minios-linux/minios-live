@@ -1,9 +1,13 @@
 desktop-image: "/minios/boot/bootlogo791.png"
-title-color: "#ffffff"
+desktop-color: "#050A14"
+title-color: "#F8FAFC"
 title-font: "DejaVu Sans Bold 16"
 title-text: ""
 message-font: "Unifont Regular 16"
+message-color: "#CBD5E1"
 terminal-font: "Unifont Regular 16"
+terminal-box: "terminal_box_*.png"
+terminal-border: "0"
 
 #help text hint
 + label {
@@ -13,7 +17,7 @@ terminal-font: "Unifont Regular 16"
     height = 20
     text = "[ENTER]: Загрузка    [E]: Параметры    [C]: Командная строка    [ESC]: Назад"
     align = "center"
-    color = "#cccccc"
+    color = "#CBD5E1"
     font = "DejaVu Sans Regular 12"
 }
 
@@ -23,19 +27,22 @@ terminal-font: "Unifont Regular 16"
     width = 60%
     top = 30%
     height = 48%-80
-    item_color = "#a8a8a8"
+    item_color = "#94A3B8"
     item_font = "Roboto Regular 20"
-    selected_item_color= "#ffffff"
+    selected_item_color = "#FFFFFF"
     #selected_item_font = "Roboto Bold 20"
     icon_width = 36
     icon_height = 36
-    item_icon_space = 20
-    item_height = 40
-    item_padding = 6
+    item_height = 42
+    item_padding = 8
     item_spacing = 6
-    item_icon_space = 10
-    selected_item_pixmap_style = "select_*.png"
-    menu_pixmap_style = "*_*.png"
+    item_icon_space = 14
+    menu_pixmap_style = "menu_*.png"
+    item_pixmap_style = "item_*.png"
+    selected_item_pixmap_style = "selected_item_*.png"
+    scrollbar = true
+    scrollbar_width = 8
+    scrollbar_thumb = "slider_*.png"
 }
 
 #progress bar
@@ -46,9 +53,9 @@ terminal-font: "Unifont Regular 16"
     height = 24
     width = 60%
     font = "DejaVu Sans Regular 14"
-    text_color = "#ffffff"
-    bar_style = "select_*.png"
-    highlight_style = "./select_*.png"
+    text_color = "#F8FAFC"
+    bar_style = "menu_*.png"
+    highlight_style = "selected_item_*.png"
     highlight_overlay = true
     text = "@TIMEOUT_NOTIFICATION_SHORT@"
 }
